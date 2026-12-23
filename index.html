@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shaker sizing tool</title>
+<meta name="claude:search" content="Electrodynamic shaker sizing calculator. Enter a test item's size and mass and its random, sine, shock and mixed-mode vibration tests to get the force, velocity, displacement and payload ratings needed, then compare them with an editable shaker list. Blue and white engineering page with scale drawings of the vertical and slip table set-ups and profile charts. Also: vibration test system selector, shaker force calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0c1630,#e9edf8);--mut:light-dark(#4c5876,#a5b0cd);--pan:light-dark(#eef1f8,#0d1836);--line:light-dark(#c5cde0,#2b3a63);--band:light-dark(#0b1f4b,#0a1a40);--blue:light-dark(#2a5bd7,#5f8cf5);--hot:light-dark(#e0115f,#f0427f);--ok:light-dark(#0a6b3d,#5fd39a);--warn:light-dark(#8a5200,#f2b95c);--bad:light-dark(#b3131f,#ff8d8d);--fld:light-dark(#fff,#070f26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:18px;margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}.mut{color:var(--mut)}small{font-size:14px;color:var(--mut)}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.dark{background:var(--band);color:#fff;padding-bottom:0}
+.dark p{color:#c9d3ee}
+.pan{background:var(--pan)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+#bar{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding:12px max(5vw,16px)}
+#bar div{max-width:1240px;margin:auto;font-weight:500}
+.g{display:grid;gap:14px;align-items:end;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.two{display:grid;gap:clamp(24px,4vw,48px)}@media(min-width:900px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+label{display:block;font-size:14px;font-weight:500}
+label span{color:var(--mut);font-weight:400}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input:not([type=checkbox]),select,textarea{width:100%;height:44px;padding:0 10px;background:var(--fld);border:1px solid var(--line);border-radius:4px;margin-top:4px}
+textarea{height:130px;padding:10px}input::placeholder{color:var(--mut);opacity:1}
+input[aria-invalid=true]{border:2px solid var(--bad)}
+.ck{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px}.ck input{width:20px;height:20px;accent-color:var(--blue)}
+button{min-height:44px;padding:0 14px;background:var(--fld);border:1px solid var(--line);border-radius:4px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+.dark button{background:transparent;color:#fff;border-color:#6c7fb3}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#070f26)}
+.rows{display:grid;gap:8px;margin:12px 0}.r{display:grid;gap:8px;align-items:end}
+.r.p{grid-template-columns:1fr 1fr 44px}.r.s{grid-template-columns:1fr 1fr 1.6fr 1fr 44px}.r.t3{grid-template-columns:1fr 1fr 1fr 44px}.r.t4{grid-template-columns:1fr 1fr 1fr 1.2fr 44px}
+.r button{padding:0}
+@media(max-width:600px){.r.s,.r.t4{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:10px}}
+svg{display:block;width:100%}svg text{font:14px "Red Hat Text",system-ui,sans-serif}
+.draws{display:grid;gap:24px;margin-top:20px}@media(min-width:760px){.draws{grid-template-columns:1fr 1fr}}
+.draws h3{color:#fff;margin:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:14px;color:var(--mut);font-weight:500;text-align:left}th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+#req td:nth-child(2){font:700 22px "Red Hat Display",sans-serif;white-space:nowrap}
+.n{background:none;border:0;padding:0;text-align:left;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+tr.sel td{background:var(--bg)}tr.sel td:first-child{box-shadow:-10px 0 0 var(--bg)}
+.m{position:relative;height:12px;background:light-dark(#d9dfec,#22305a);overflow:hidden;border-radius:0 4px 4px 0;min-width:70px}
+.m i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:0 4px 4px 0}.m i.x{background:var(--hot)}
+.m b{position:absolute;left:66.67%;top:0;bottom:0;width:2px;background:var(--ink)}
+.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.stat{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}.stat div{font-size:14px;color:var(--mut)}.stat b{display:block;font:700 22px "Red Hat Display",sans-serif;color:var(--ink)}
+.chk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 56px;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk small{grid-column:1/-1}.chk>b{text-align:right}
+#notes{padding:0;margin:14px 0 0;list-style:none}#notes li{padding:8px 0;border-top:1px solid var(--line);max-width:80ch}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;font-weight:500;padding-top:10px}
+.meth{columns:2 340px;column-gap:48px}.meth p{break-inside:avoid}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mut);font:14px/1.6 "Red Hat Text",sans-serif;white-space:normal}}
+</style></head><body>
+<header class="band dark">
+ <div class="row sp"><h1>Shaker sizing tool</h1><div class="row"><button id="undo">Undo</button><button id="copy">Copy summary</button><button id="reset">Reset to example</button></div></div>
+ <p style="margin-block:12px 0">Enter the test item and its vibration tests. The page works out the ratings an electrodynamic shaker needs and checks them against your list. It opens with an example.</p>
+</header>
+<div id="bar"><div id="verdict" role="status"></div></div>
+<section class="band dark" style="padding-top:12px;padding-bottom:32px"><div class="draws">
+ <div><h3>Vertical set-up</h3><svg id="dv" height="300" role="img" aria-label="Scale drawing of the vertical set-up"></svg></div>
+ <div><h3>Horizontal set-up on slip table</h3><svg id="dh" height="300" role="img" aria-label="Scale drawing of the slip table set-up"></svg></div></div>
+ <p style="margin:auto;font-size:14px;max-width:1240px">Test item, plates and armature diameter are to scale. The shaker body, expander height and table base are illustrative.</p>
+</section>
+<section class="band"><div class="two">
+ <div><h2>Test item (DUT)</h2><p class="mut">Leave the mass blank to estimate it from the envelope.</p><div class="g" id="dut"></div></div>
+ <div><h2>Moving hardware</h2><p class="mut">Grey figures are estimates from the DUT footprint. Type a real mass over any of them.</p><div class="g" id="hw"></div></div>
+</div></section>
+<section class="band pan"><div><h2>Vibration tests</h2><p class="mut">The shaker must cover every included test. Select one to edit it.</p><div class="row tabs" id="tabs"></div></div>
+ <div class="two" style="margin-top:22px"><div id="edit"></div><div><div class="stat" id="stat"></div><div id="charts"></div></div></div></section>
+<section class="band"><div><h2>Ratings the shaker needs</h2><p class="mut" id="reqn"></p><table id="req" class="stack"><thead><tr><th>Rating</th><th>Needed</th><th>Before margin</th><th>Set by</th></tr></thead><tbody></tbody></table><ul id="notes"></ul></div></section>
+<section class="band pan"><div><h2>Shaker comparison</h2><p class="mut">These start as generic example sizes, not real products. Replace them with datasheet ratings before you rely on a result. The line across each bar marks 100% of the rating, margin included.</p>
+ <table id="list" class="stack"><thead><tr><th>Shaker</th><th>Sine force</th><th>Tightest check</th><th>Used</th><th style="width:22%"></th><th>Result</th></tr></thead><tbody></tbody></table>
+ <div class="row" style="margin-top:14px"><button id="addS">Add shaker</button><button id="dupS">Duplicate selected</button><button id="delS">Delete selected</button></div></div>
+ <div class="two" style="margin-top:32px"><div><h3 id="chkh"></h3><div id="chk"></div></div><div><h3>Edit its ratings</h3><p class="mut">A blank rating is not checked.</p><div class="g" id="sh"></div></div></div></section>
+<section class="band"><div><h2>Margins and assumptions</h2><div class="g" id="ass" style="margin:16px 0 28px"></div>
+<h3>How it calculates</h3><div class="meth">
+<p><b>Force.</b> Moving mass × acceleration, where moving mass is the DUT, fixture, expander or slip plate with driver bar, and the armature. Each listed shaker uses its own armature mass.</p>
+<p><b>Needed ratings.</b> No shaker is chosen yet, so armature mass is taken as rated sine force ÷ the bare-table acceleration below, and solved together with the force.</p>
+<p><b>Random.</b> The PSD is integrated exactly along straight log-log segments. Peak velocity and displacement use the crest factor (3 sigma by default).</p>
+<p><b>Sine.</b> Each segment holds displacement, velocity or acceleration constant. Peaks are taken at the segment ends.</p>
+<p><b>Shock.</b> Pre- and post-pulses are split so velocity and displacement both finish at zero. Without pre-positioning, the stroke is twice the larger one-sided travel.</p>
+<p><b>Mixed mode.</b> Tones add at their peaks on top of the random crest, and narrowbands add in mean square, each at its worst sweep position. Force use is the sine share plus the random share, which is conservative.</p>
+<p><b>Not included.</b> Fixture and DUT resonances, cross-axis motion, amplifier voltage and current limits, duty cycle and thermal limits. Ask the supplier to confirm these for your load and profile.</p>
+<p><b>Frequency.</b> The usable limit is the shaker’s bare figure. Large expanders and slip plates often resonate below 2,000 Hz.</p>
+</div></div></section>
+<script>
+/*ENGINE*/
+const g0=9.80665,PI=Math.PI,SIZES=[300,400,500,600,800,1000,1200,1500,1800,2100,2500];
+const pos=x=>typeof x==='number'&&isFinite(x)&&x>0,nn=x=>typeof x==='number'&&isFinite(x)&&x>=0;
+// integral of W(f)*f^-k over straight log-log segments
+function psdInt(p,k){let s=0;for(let i=1;i<p.length;i++){const[a,A]=p[i-1],[b,B]=p[i];if(b<=a)continue;const n=Math.log(B/A)/Math.log(b/a),e=n-k+1;s+=Math.abs(e)<1e-9?A*a**-n*Math.log(b/a):A*a**(-k)*a*((b/a)**e-1)/e}return s}
+function rnd(p){return{a:Math.sqrt(psdInt(p,0)),v:g0*Math.sqrt(psdInt(p,2))/(2*PI),d:g0*Math.sqrt(psdInt(p,4))/(4*PI*PI)}}
+function sineAt(kind,L,f){const w=2*PI*f;return kind==='d'?L/2000*w*w/g0:kind==='v'?L*w/g0:L}// g pk
+function pulse(sh,A,D,t,r){if(t<0||t>D)return 0;const u=t/D;return A*(sh==='half'?Math.sin(PI*u):sh==='tps'?u:sh==='ips'?1-u:Math.min(1,u/r,(1-u)/r))}
+function shock(t){const A=t.A*g0,D=t.D/1000,p=t.pp/100,k=t.cs==='half'?PI/2:1,r=.1,N=1500,h=D/N;
+ let V=0,X=0;for(let i=0;i<N;i++){const a=pulse(t.shape,A,D,(i+.5)*h,r);X+=V*h+a*h*h/2;V+=a*h}
+ const c=V*V*k/(2*p*A),s=Math.min(1,Math.max(0,(c+X)/(2*c+V*D))),T1=s*V*k/(p*A),T2=(1-s)*V*k/(p*A);
+ const cp=(u,T)=>p*A*(t.cs==='half'?Math.sin(PI*u/T):1);
+ let v=0,x=0,tt=-T1,vm=0,lo=0,hi=0;const pts=[[tt*1e3,0,0,0]];
+ const run=(T,f,n)=>{const d=T/n;for(let i=0;i<n;i++){const a=f((i+.5)*d);x+=v*d+a*d*d/2;v+=a*d;tt+=d;vm=Math.max(vm,Math.abs(v));lo=Math.min(lo,x);hi=Math.max(hi,x);if(i%10===0||i===n-1)pts.push([tt*1e3,a/g0,v,x*1e3])}};
+ run(T1,u=>-cp(u,T1),1000);run(D,u=>pulse(t.shape,A,D,u,r),N);run(T2,u=>-cp(u,T2),1000);pts.push([tt*1e3,0,v,x*1e3]);
+ return{dV:V,v:vm,d:(t.off?hi-lo:2*Math.max(-lo,hi)),pts,xe:x,ve:v}}
+function psdErr(p){if(!p||p.length<2)return'needs at least two PSD points';for(let i=0;i<p.length;i++){if(!pos(p[i][0])||!pos(p[i][1]))return`has a missing or non-positive value in PSD point ${i+1}`;if(i&&p[i][0]<p[i-1][0])return`has PSD frequencies out of order at point ${i+1}`}return p[p.length-1][0]>p[0][0]?'':'needs PSD points at different frequencies'}
+// as: sine g pk, ar: random g rms, apk: peak g, v m/s pk, d m pk-pk
+function profile(t,sig){let e;
+ if(t.type==='shock'){if(!pos(t.A)||!pos(t.D)||!pos(t.pp)||t.pp>100)return{err:'needs a positive peak, duration and compensation (up to 100%)'};const s=shock(t);return{shock:1,as:t.A,ar:0,apk:t.A,v:s.v,d:s.d,s}}
+ if(t.type==='sine'){if(!t.seg.length)return{err:'needs at least one segment'};let a=0,v=0,d=0,lo=1/0,hi=0;
+  for(let i=0;i<t.seg.length;i++){const[f1,f2,k,L]=t.seg[i];if(!pos(f1)||!pos(f2)||!pos(L)||f2<f1)return{err:`has an invalid value in segment ${i+1}`};lo=Math.min(lo,f1);hi=Math.max(hi,f2);
+   for(const f of[f1,f2]){const x=sineAt(k,L,f),w=2*PI*f;a=Math.max(a,x);v=Math.max(v,x*g0/w);d=Math.max(d,2*x*g0/w/w)}}
+  return{as:a,ar:0,apk:a,v,d,fmin:lo,fmax:hi}}
+ if(e=psdErr(t.psd))return{err:e};const p=t.psd,r=rnd(p);let fmin=p[0][0],fmax=p[p.length-1][0];
+ if(t.type==='random')return{as:0,ar:r.a,apk:sig*r.a,v:sig*r.v,d:2*sig*r.d,fmin,fmax};
+ let a2=r.a**2,v2=r.v**2,d2=r.d**2,as=0,vs=0,ds=0;
+ for(let i=0;i<t.nb.length;i++){const[f1,f2,bw,L]=t.nb[i];if(!pos(f1)||!pos(f2)||!pos(bw)||!pos(L)||f2<f1||f1-bw/2<=0)return{err:`has an invalid value in narrowband ${i+1}`};const q=rnd([[f1-bw/2,L],[f1+bw/2,L]]);a2+=q.a**2;v2+=q.v**2;d2+=q.d**2;fmin=Math.min(fmin,f1-bw/2);fmax=Math.max(fmax,f2+bw/2)}
+ for(let i=0;i<t.tone.length;i++){const[f1,f2,A]=t.tone[i];if(!pos(f1)||!pos(f2)||!pos(A)||f2<f1)return{err:`has an invalid value in tone ${i+1}`};const w=2*PI*f1;as+=A;vs+=A*g0/w;ds+=2*A*g0/w/w;fmin=Math.min(fmin,f1);fmax=Math.max(fmax,f2)}
+ const ar=Math.sqrt(a2);return{as,ar,apk:sig*ar+as,v:sig*Math.sqrt(v2)+vs,d:2*sig*Math.sqrt(d2)+ds,fmin,fmax}}
+function hardware(S){const D=S.dut,H=S.hw,Q=S.as,std=x=>SIZES.find(s=>s>=x)||Math.ceil(x/100)*100,big=Math.max(D.L,D.W),side=big+2*Q.edge,S0=std(side)/1000;
+ const rho=H.mat==='mg'?1800:2700,tf=pos(H.tf)?H.tf:Math.max(20,Math.ceil(big*.06/5)*5);
+ const e={dut:D.L*D.W*D.H*1e-9*Q.rho,fix:(D.L+2*Q.edge)*(D.W+2*Q.edge)*tf*1e-9*rho,exp:1800*S0*S0*(.045+.068*S0),plate:1800*S0*S0*Q.ts/1000};e.bar=.2*e.plate;
+ const m={dut:pos(D.m)?D.m:e.dut,cg:nn(D.cg)?D.cg:D.H/2};for(const k of['fix','exp','plate','bar'])m[k]=nn(H[k])?H[k]:e[k];
+ return{e,m,tf,side,S0:S0*1000,stdS:S0*1000}}
+function load(h,S,ax,dia){const m=h.m;if(ax==='h')return{x:m.plate+m.bar,tot:m.dut+m.fix+m.plate+m.bar};const ex=S.hw.ex==='always'||(S.hw.ex==='auto'&&h.side>dia);return{ex,x:ex?m.exp:0,tot:m.dut+m.fix+(ex?m.exp:0)}}
+function jobs(S){const j=[],err=[],D=S.dut,Q=S.as;
+ if(![D.L,D.W,D.H].every(pos))err.push('Enter a length, width and height for the test item.');
+ for(const[k,n]of[['sf','force margin'],['sv','velocity margin'],['sd','displacement margin'],['edge','fixture border']])if(!nn(Q[k]))err.push(`Enter a ${n} of zero or more.`);
+ for(const[k,n]of[['sig','crest factor'],['rho','DUT bulk density'],['ts','slip plate thickness'],['G','bare-table acceleration'],['rr','random to sine ratio'],['rs','shock to sine ratio']])if(!pos(Q[k]))err.push(`Enter a positive ${n}.`);
+ const P=S.tests.map(t=>{const p=profile(t,pos(Q.sig)?Q.sig:3);if(t.on&&p.err)err.push(`“${t.name}” ${p.err}.`);if(t.on&&!p.err)for(const ax of['v','h'])if(t[ax])j.push({t,p,ax});return p});
+ if(!err.length&&!j.length)err.push('Include at least one test, with at least one axis.');return{j,err,P}}
+const AX={v:'vertical',h:'horizontal'};
+function moment(h,ax,apk,off){const m=h.m;return ax==='v'?m.dut*(off||0)/1000*apk*g0:(m.dut*(m.cg+h.tf)+m.fix*h.tf/2)/1000*apk*g0}
+function checks(S,h,J,k){const Q=S.as,f=1+Q.sf/100,sv=1+Q.sv/100,sd=1+Q.sd/100,o={};
+ const put=(key,n,raw,mg,rate,u,by)=>{if(!pos(rate)){o[key]??={key,n,na:1};return}const use=raw*mg/rate;if(!o[key]||use>o[key].use)o[key]={key,n,raw,need:raw*mg,rate,u,use,r0:raw/rate,by}};
+ for(const{t,p,ax}of J){const L=load(h,S,ax,k.dia),m=L.tot+k.arm,by=`${t.name}, ${AX[ax]}`;
+  if(p.shock){put('fsh','Shock force',m*p.apk*g0/1000,f,k.fsh,'kN pk',by);put('vsh','Shock velocity',p.v,sv,k.vsh,'m/s',by)}
+  else{if((!p.as||pos(k.fs))&&(!p.ar||pos(k.fr))){if(p.as&&p.ar){put('mix','Mixed-mode force',m*g0/1000*(p.as/k.fs+p.ar/k.fr)*100,f,100,'% of rating',by)}else if(p.as)put('fs','Sine force',m*p.as*g0/1000,f,k.fs,'kN pk',by);else put('fr','Random force',m*p.ar*g0/1000,f,k.fr,'kN rms',by)}else put(p.as&&p.ar?'mix':p.as?'fs':'fr',p.as&&p.ar?'Mixed-mode force':p.as?'Sine force':'Random force',0,1,null);
+   put('v','Velocity',p.v,sv,k.v,'m/s pk',by);if(p.as&&!p.ar)put('a','Sine acceleration',p.as,1,k.a,'g pk',by);put('f','Upper frequency',p.fmax,1,k.f,'Hz',by)}
+  put('d','Displacement',p.d*1000,sd,k.d,'mm pk-pk',by);
+  if(ax==='v'){put('pay','Payload on armature',L.tot,1,k.pay,'kg',AX.v);if(S.dut.off>0)put('mv','Armature overturning moment',moment(h,'v',p.apk,S.dut.off),f,k.mv,'N·m',by);if(S.hw.ex==='never')put('dia','Fixture width on armature',h.side,1,k.dia,'mm',AX.v)}
+  else{put('mh','Slip table pitch moment',moment(h,'h',p.apk),f,k.mh,'N·m',by);put('sl','Slip plate size',h.S0,1,k.sl,'mm square',AX.h)}}
+ const c=Object.values(o),y=c.filter(x=>!x.na).sort((a,b)=>b.use-a.use),w=y[0];
+ return{c:[...y,...c.filter(x=>x.na)],w,miss:c.some(x=>x.na),st:!w?'na':w.use<=1+1e-9?'ok':y.every(x=>x.r0<=1)?'warn':'bad'}}
+const diaOf=F=>200*(F/5)**.34;// typical armature diameter (mm) for a sine rating in kN
+function require_(S,h,J){const Q=S.as,f=1+Q.sf/100;
+ const solve=dia=>{let F=0,by=null;for(const j of J){const{p,ax}=j,A=(p.shock?p.apk/Q.rs:p.as+p.ar/Q.rr)*f;if(A>=Q.G)return{F:1/0,by:j};const x=load(h,S,ax,dia).tot*g0*A/(1-A/Q.G)/1000;if(x>F){F=x;by=j}}return{F,by}};
+ let dia=1/0,r=solve(dia);if(r.F<1/0&&diaOf(r.F)<h.side){dia=0;r=solve(0)}
+ if(r.F===1/0)return{inf:1,by:r.by};const arm=r.F*1000/(Q.G*g0),o={};
+ const put=(k,n,raw,mg,u,by)=>{if(!o[k]||raw>o[k].raw)o[k]={n,raw,need:raw*mg,u,by}};const sv=1+Q.sv/100,sd=1+Q.sd/100;
+ for(const{t,p,ax}of J){const L=load(h,S,ax,dia),m=(L.tot+arm)*g0/1000,by=`${t.name}, ${AX[ax]}`;
+  if(p.shock){put('fsh','Shock force',m*p.apk,f,'kN pk',by);put('vsh','Shock velocity',p.v,sv,'m/s pk',by)}else{p.ar?put('fr','Random force'+(p.as?' (sine included as equivalent)':''),m*(p.ar+p.as*Q.rr),f,'kN rms',by):put('fs','Sine force',m*p.as,f,'kN pk',by);put('v','Sine and random velocity',p.v,sv,'m/s pk',by);put('f','Upper frequency',p.fmax,1,'Hz',by)}
+  put('d','Displacement',p.d*1000,sd,'mm pk-pk',by);if(ax==='v'){put('pay','Payload on armature',L.tot,1,'kg',L.ex?'DUT, fixture and head expander':'DUT and fixture');if(S.dut.off>0)put('mv','Armature overturning moment',moment(h,'v',p.apk,S.dut.off),f,'N·m',by)}else{put('mh','Slip table pitch moment',moment(h,'h',p.apk),f,'N·m',by);put('sl','Slip plate size',h.S0,1,'mm square','DUT and fixture footprint')}}
+ return{F:r.F,by:r.by,arm,dia,ex:dia===0,rows:['fs','fr','fsh','v','vsh','d','f','pay','mv','mh','sl'].filter(k=>o[k]).map(k=>o[k])}}
+/*END*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),cl=x=>JSON.parse(JSON.stringify(x)),KEY='shaker-sizing-1';
+const fm=(x,s=3)=>x==null||!isFinite(x)?'–':x>=1000?Math.round(x).toLocaleString('en-GB'):x===0?'0':String(+x.toPrecision(s));
+const T={
+ random:{name:'Random',type:'random',on:true,v:true,h:true,psd:[[20,.04],[1000,.04],[2000,.01]]},
+ sine:{name:'Swept sine',type:'sine',on:true,v:true,h:true,seg:[[10,59.6,'d',.7],[59.6,500,'a',5]]},
+ shock:{name:'Shock',type:'shock',on:true,v:true,h:true,shape:'half',A:30,D:11,pp:20,cs:'rect',off:false},
+ mixed:{name:'Sine on random',type:'mixed',on:true,v:true,h:true,psd:[[10,.002],[100,.01],[500,.01],[2000,.001]],nb:[],tone:[[25,30,1.5],[95,110,3]]}};
+const PRE={
+ random:{'MIL-STD-810 minimum integrity, 7.7 g rms':{psd:[[20,.04],[1000,.04],[2000,.01]]},'NAVMAT P-9492 screening, 6.1 g rms':{psd:[[20,.01],[80,.04],[350,.04],[2000,.007]]},'MIL-STD-810 US highway truck, vertical, 1.0 g rms':{psd:[[10,.015],[40,.015],[500,.00015]]}},
+ sine:{'0.35 mm amplitude / 5 g, 10–500 Hz':{seg:[[10,59.6,'d',.7],[59.6,500,'a',5]]},'0.15 mm amplitude / 2 g, 10–150 Hz':{seg:[[10,57.6,'d',.3],[57.6,150,'a',2]]},'1.5 mm amplitude / 20 g, 10–2,000 Hz':{seg:[[10,57.6,'d',3],[57.6,2000,'a',20]]}},
+ shock:{'15 g, 11 ms half-sine':{shape:'half',A:15,D:11},'30 g, 18 ms half-sine':{shape:'half',A:30,D:18},'50 g, 11 ms half-sine':{shape:'half',A:50,D:11},'20 g, 11 ms terminal-peak sawtooth':{shape:'tps',A:20,D:11},'40 g, 11 ms terminal-peak sawtooth':{shape:'tps',A:40,D:11}},
+ mixed:{'Two tones on random':{psd:T.mixed.psd,nb:[],tone:T.mixed.tone},'Two swept narrowbands on random':{psd:[[5,.001],[20,.01],[500,.01],[2000,.001]],nb:[[30,80,10,.1],[60,160,20,.05]],tone:[]}}};
+const SF=[['fs','Sine force','kN pk'],['fr','Random force','kN rms'],['fsh','Shock force','kN pk'],['v','Velocity','m/s pk'],['vsh','Shock velocity','m/s pk'],['d','Displacement','mm pk-pk'],['a','Max sine acceleration','g pk'],['arm','Armature mass','kg'],['dia','Armature diameter','mm'],['pay','Max payload','kg'],['f','Upper frequency','Hz'],['mv','Armature moment','N·m'],['mh','Slip table moment','N·m'],['sl','Largest slip plate','mm']];
+const SK=[[1,.7,2,1.6,1.6,25,95,1,116,15,4500,20,300,300],[5,5,10,2,2.4,51,90,5.5,200,120,3000,200,1500,500],[10,10,20,2,2.4,51,95,10.5,250,200,3000,400,3000,600],[20,20,40,2,2.4,51,100,20,320,300,3000,900,5000,800],[35,35,75,2,2.5,76,100,35,390,500,2700,1500,8000,1000],[50,50,110,2,2.5,76,100,50,440,800,2700,2200,12000,1200],[80,80,180,2,2.5,76,100,80,500,1000,2400,4000,18000,1500],[120,120,270,2,2.5,76,100,120,590,1500,2200,6000,30000,1800],[180,180,400,2,2.5,76,90,200,650,2500,2000,9000,45000,2100]].map(r=>{const o={name:`Example ${r[0]} kN`};SF.forEach((f,i)=>o[f[0]]=r[i]);return o});
+const DEF={dut:{L:300,W:250,H:150,m:12,cg:null,off:10},hw:{mat:'al',tf:null,ex:'auto',fix:null,exp:null,plate:null,bar:null},tests:[T.random,T.sine,T.shock,T.mixed],sel:0,shk:SK,sk:null,as:{sf:30,sv:20,sd:20,sig:3,rho:800,edge:25,ts:45,G:100,rr:1,rs:2}};
+let S,hist=[],last='',R;
+const start=d=>{let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=s&&s.tests&&s.shk?s:cl(DEF);all()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const push=k=>{if(k&&k===last)return;last=k||'';hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+const doIt=f=>{push();f();all()};
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S),set=(p,v)=>{const a=p.split('.'),k=a.pop();a.reduce((o,k)=>o[k],S)[k]=v};
+const num=(p,l,u)=>`<label for="${p}">${l} <span>${u||''}</span><input type="number" step="any" id="${p}" data-p="${p}" value="${get(p)??''}"></label>`;
+const sel=(p,l,o)=>`<label for="${p}">${l}<select id="${p}" data-p="${p}" data-s="1">${o.map(([v,n])=>`<option value="${v}"${get(p)===v?' selected':''}>${n}</option>`).join('')}</select></label>`;
+const ck=(p,l)=>`<label class="ck"><input type="checkbox" id="${p}" data-p="${p}"${get(p)?' checked':''}>${l}</label>`;
+const txt=(p,l)=>`<label for="${p}">${l}<input id="${p}" data-p="${p}" data-t="1" maxlength="60" value="${esc(get(p))}"></label>`;
+const list=(k,cls,head,cells,add)=>{const b=`tests.${S.sel}.${k}`;return`<div class="rows">${get(b).map((r,i)=>`<div class="r ${cls}">${cells(b+'.'+i)}<button data-del="${b}.${i}" aria-label="Remove row ${i+1}" title="Remove row">×</button></div>`).join('')}</div><button data-add="${k}">${add}</button>`};
+function inputs(){
+ $('dut').innerHTML=num('dut.L','Length','mm')+num('dut.W','Width','mm')+num('dut.H','Height','mm')+num('dut.m','Mass','kg')+num('dut.cg','CG height','mm above base')+num('dut.off','CG sideways offset','mm');
+ $('hw').innerHTML=sel('hw.ex','Head expander',[['auto','When needed'],['always','Always'],['never','Never']])+sel('hw.mat','Fixture material',[['al','Aluminium'],['mg','Magnesium']])+num('hw.tf','Fixture thickness','mm')+num('hw.fix','Fixture','kg')+num('hw.exp','Head expander','kg')+num('hw.plate','Slip plate','kg')+num('hw.bar','Driver bar','kg');
+ $('ass').innerHTML=num('as.sf','Force margin','%')+num('as.sv','Velocity margin','%')+num('as.sd','Displacement margin','%')+num('as.sig','Random crest factor','sigma')+num('as.rho','DUT bulk density','kg/m³')+num('as.edge','Fixture border','mm each side')+num('as.ts','Slip plate thickness','mm')+num('as.G','Bare-table acceleration','g')+num('as.rr','Random ÷ sine force','rms ÷ pk')+num('as.rs','Shock ÷ sine force','pk ÷ pk');
+ const i=S.sel,t=S.tests[i],b='tests.'+i;
+ $('tabs').innerHTML=S.tests.map((x,j)=>`<button id="tab${j}" data-tab="${j}" aria-pressed="${j===i}">${esc(x.name)}${x.on?'':' (off)'}</button>`).join('')+`<select id="new" aria-label="Add a test" style="width:auto;margin:0"><option value="">Add a test…</option><option value="random">Random</option><option value="sine">Sine</option><option value="shock">Shock</option><option value="mixed">Mixed mode</option></select>`;
+ if(!t){$('edit').innerHTML='<p>No tests yet. Add one above.</p>';return}
+ let h=`<div class="g">${txt(b+'.name','Test name')}<label for="pre">Load a common profile<select id="pre"><option value="">Choose…</option>${Object.keys(PRE[t.type]).map(k=>`<option>${k}</option>`).join('')}</select></label></div><div class="row" style="margin:8px 0;gap:4px 20px">${ck(b+'.on','Include')}${ck(b+'.v','Vertical')}${ck(b+'.h','Horizontal')}</div>`;
+ const psd=()=>`<h3>${t.type==='mixed'?'Background PSD':'PSD breakpoints'}</h3>`+list('psd','p','',p=>num(p+'.0','Frequency','Hz')+num(p+'.1','Level','g²/Hz'),'Add point')+`<details><summary>Paste points from a spreadsheet</summary><label for="paste">Frequency and level, one pair per line<textarea id="paste" placeholder="20  0.04"></textarea></label><div class="row" style="margin-top:8px"><button id="dopaste">Replace points</button><span id="pmsg" role="status"></span></div></details>`;
+ if(t.type==='random')h+=psd();
+ if(t.type==='sine')h+='<h3>Segments</h3><p><small>For a fixed-frequency dwell, use the same start and end frequency. Displacement is peak to peak, so double a ± amplitude.</small></p>'+list('seg','s','',p=>num(p+'.0','From','Hz')+num(p+'.1','To','Hz')+sel(p+'.2','Held constant',[['d','mm pk-pk'],['v','m/s pk'],['a','g pk']])+num(p+'.3','Level'),'Add segment');
+ if(t.type==='shock')h+=`<div class="g">${sel(b+'.shape','Pulse',[['half','Half-sine'],['tps','Terminal-peak sawtooth'],['ips','Initial-peak sawtooth'],['trap','Trapezoid']])}${num(b+'.A','Peak','g')}${num(b+'.D','Duration','ms')}${num(b+'.pp','Pre/post-pulse level','% of peak')}${sel(b+'.cs','Pre/post-pulse shape',[['rect','Rectangular'],['half','Half-sine']])}</div>${ck(b+'.off','Pre-position the armature to use the full stroke')}`;
+ if(t.type==='mixed')h+=psd()+'<h3 style="margin-top:20px">Sine tones</h3>'+list('tone','t3','',p=>num(p+'.0','From','Hz')+num(p+'.1','To','Hz')+num(p+'.2','Peak','g'),'Add tone')+'<h3 style="margin-top:20px">Narrowbands, added to the background</h3>'+list('nb','t4','',p=>num(p+'.0','Centre from','Hz')+num(p+'.1','Centre to','Hz')+num(p+'.2','Width','Hz')+num(p+'.3','Level','g²/Hz'),'Add narrowband');
+ h+=`<div class="row" style="margin-top:22px"><button id="dupT">Duplicate test</button><button id="delT">Delete test</button></div>`;$('edit').innerHTML=h}
+function shForm(){const i=cur();$('sh').innerHTML=i<0?'':txt(`shk.${i}.name`,'Name')+SF.map(([k,l,u])=>num(`shk.${i}.${k}`,l,u)).join('')}
+const cur=()=>S.sk!=null&&S.shk[S.sk]?S.sk:R.best>=0?R.best:S.shk.length-1;
+const LAB={ok:'Fits',warn:'Fits, margin short',bad:'Too small',na:'No ratings'};
+function calc(){const J=jobs(S),bad=J.err.length;R={...J,best:-1,ev:[]};if([S.dut.L,S.dut.W,S.dut.H].every(pos)&&nn(S.as.edge)&&pos(S.as.ts)&&pos(S.as.rho))R.h=hardware(S);
+ if(!bad){R.req=require_(S,R.h,J.j);R.ev=S.shk.map(k=>pos(k.arm)&&pos(k.dia)?checks(S,R.h,J.j,k):{c:[],st:'na',miss:1});
+  R.ev.forEach((e,i)=>{if(e.st==='ok'&&!e.miss&&(R.best<0||S.shk[i].fs<S.shk[R.best].fs))R.best=i})}}
+const pc=x=>Math.round(x*100)>999?'>999%':(x>1&&x<1.01?'101':Math.round(x*100))+'%';
+function verdict(){if(R.err.length)return R.err[0]+(R.err.length>1?` (${R.err.length-1} more to fix)`:'');
+ if(R.best>=0){const w=R.ev[R.best].w;return`${S.shk[R.best].name} is the smallest listed shaker that fits. Its tightest check is ${w.n.toLowerCase()}, at ${pc(w.use)} of rating with margin.`}
+ return R.req.inf?`“${R.req.by.t.name}” needs more acceleration than a typical bare armature can give, even with no load.`:`No listed shaker passes every check. The force needed is about ${fm(R.req.F)} kN sine equivalent.`}
+function out(){const keep=R?cur():-1;calc();save();$('undo').disabled=!hist.length;$('verdict').textContent=verdict();
+ const h=R.h,ph=(id,v)=>{const e=$(id);if(e)e.placeholder=v};
+ if(h){ph('dut.m',fm(h.e.dut)+' est.');ph('dut.cg',fm(S.dut.H/2)+' est.');ph('hw.tf',h.tf+' est.');for(const k of['fix','exp','plate','bar'])ph('hw.'+k,fm(h.e[k])+' est.')}
+ document.querySelectorAll('input[type=number]').forEach(e=>{const v=get(e.dataset.p),zero=/^dut\.(cg|off)|^hw|^as\.(sf|sv|sd|edge)|^shk/.test(e.dataset.p);e.setAttribute('aria-invalid',e.validity.badInput||(v==null?/^(as|tests)|dut\.[LWH]$/.test(e.dataset.p):zero?v<0:v<=0))});
+ const i=cur();if(i!==shown){shown=i;shForm()}else if(!$('sh').innerHTML)shForm();
+ $('reqn').textContent=R.err.length?'Fix the inputs above to see the ratings.':R.req.inf?'':`Margins of ${S.as.sf}% on force and moment, ${S.as.sv}% on velocity and ${S.as.sd}% on displacement are included. This points to a shaker of about ${fm(R.req.F)} kN sine force, assuming a ${fm(R.req.arm)} kg armature${S.tests.some(t=>t.on&&t.v)?R.req.ex||S.hw.ex==='always'?' and a head expander':' and no head expander':''}.`;
+ $('req').tBodies[0].innerHTML=!R.err.length&&!R.req.inf?R.req.rows.map(r=>`<tr><td data-l="Rating">${r.n}</td><td data-l="Needed">${fm(r.need)} ${r.u}</td><td data-l="Before margin">${r.need===r.raw?'No margin applied':fm(r.raw)+' '+r.u}${/kN/.test(r.u)?` <small>(needed: ${fm(r.need*224.809)} lbf)</small>`:''}</td><td data-l="Set by">${esc(r.by)}</td></tr>`).join(''):'';
+ $('notes').innerHTML=notes().map(n=>`<li>${esc(n)}</li>`).join('');
+ $('list').tBodies[0].innerHTML=S.shk.map((k,j)=>{const e=R.ev[j]||{st:'na'},w=e.w;return`<tr class="${j===i?'sel':''}"><td data-l="Shaker"><button class="n" id="pick${j}" data-pick="${j}" aria-pressed="${j===i}">${esc(k.name||'Unnamed')}</button></td><td data-l="Sine force">${fm(k.fs)} kN pk</td><td data-l="Tightest check">${w?w.n:'–'}</td><td data-l="Used">${w?pc(w.use):'–'}</td><td data-l="">${w?bar(w.use):''}</td><td data-l="Result"><span class="${e.st}">${R.err.length?'–':LAB[e.st]}</span>${e.miss&&e.st!=='na'?' <small>some ratings blank</small>':''}</td></tr>`}).join('');
+ const e=R.ev[i];$('chkh').textContent=S.shk[i]?`Checks for ${S.shk[i].name||'unnamed shaker'}`:'';$('dupS').disabled=$('delS').disabled=i<0;
+ $('chk').innerHTML=!e?'<p class="mut">No result yet.</p>':e.c.length?e.c.map(c=>c.na?`<div class="chk"><span>${c.n}</span><span></span><b>–</b><small>Not checked: rating is blank</small></div>`:`<div class="chk"><span>${c.n}</span>${bar(c.use)}<b class="${c.use>1+1e-9?'bad':''}">${pc(c.use)}</b><small>${c.key==='mix'?'Sine and random shares added':fm(c.need)+' of '+fm(c.rate)+' '+c.u}. ${esc(c.by[0].toUpperCase()+c.by.slice(1))}</small></div>`).join(''):'<p class="mut">Enter an armature mass and diameter to check this shaker.</p>';
+ draw()}
+let shown=-2;
+const bar=u=>`<div class="m"><i class="${u>1+1e-9?'x':''}" style="width:${Math.min(100,u/1.5*100)}%"></i><b></b></div>`;
+function notes(){if(R.err.length)return R.err;const n=[],Q=R.req,h=R.h;if(Q.inf)n.push(`Raise the bare-table acceleration only if a datasheet supports it. Otherwise, consider a drop or pneumatic shock machine for “${Q.by.t.name}”.`);
+ if(!pos(S.dut.m))n.push(`DUT mass is a guess of ${fm(h.m.dut)} kg from bulk density. Force scales with moving mass, so enter the real mass.`);
+ const vt=R.j.some(j=>j.ax==='v'),fx=Math.max(0,...R.j.map(j=>j.p.fmax||0));
+ if(h.S0>=600&&fx>1000)n.push(`A ${h.S0} mm expander or slip plate is likely to resonate within your ${fm(fx)} Hz range. Ask for its first resonance.`);
+ const lo=R.j.find(j=>j.p.fmin<5);if(lo)n.push(`“${lo.t.name}” starts below 5 Hz, where many electrodynamic shakers have limited performance. Check the datasheet's low-frequency limit.`);
+ const d=!Q.inf&&Q.rows.find(r=>r.n==='Displacement');if(d&&d.need>76)n.push(`${fm(d.need)} mm pk-pk is more than most standard electrodynamic shakers offer. Look at long-stroke models${/Shock/.test(d.by)||R.j.some(j=>d.by.startsWith(j.t.name)&&j.p.shock)?', armature pre-positioning or a higher pre/post-pulse level':' or a higher start frequency'}.`);
+ if(vt&&S.hw.ex==='never'&&!Q.inf&&h.side>diaOf(Q.F))n.push('The fixture is wider than a typical armature of this size, and the head expander is switched off.');
+ return n}
+/* drawings: right-hand label column with leaders */
+function drawing(id,ax){const el=$(id),W=el.clientWidth||400,H=300,h=R.h;if(!h){el.innerHTML='';return}
+ const k=S.shk[cur()]||{dia:300,arm:0},dia=pos(k.dia)?k.dia:300,L=load(h,S,ax,dia),m=h.m,LW=Math.min(170,W*.42),av=W-LW-16,q=[],lb=[],D=S.dut,fw=D.L+2*S.as.edge;
+ const R_=(x,y,w,hh,c,r=0)=>q.push(`<rect x="${x}" y="${y}" width="${Math.max(1,w)}" height="${Math.max(2,hh)}" rx="${r}" fill="${c}"/>`);
+ const c={d:'#ff5c98',f:'#f3f5fb',e:'#a9b8e0',a:'#dfe6fa',b:'#3f61b3',s:'#2c4789',g:'#7486b5'};
+ const bw=dia*1.7,bh=dia*1.25;let base;
+ if(ax==='v'){const eh=L.ex?h.S0*.3:0,tw=Math.max(bw*1.25,fw,L.ex?h.S0:0),th=D.H+h.tf+eh+dia*.12+bh+bh*.12,s=Math.min(av/tw,(H-30)/th),cx=8+av/2;let y=H-6;
+  R_(cx-bw*.62*s,y-bh*.12*s,bw*1.24*s,bh*.12*s,c.s);y-=bh*.12*s;R_(cx-bw/2*s,y-bh*s,bw*s,bh*s,c.b,4);R_(cx+bw*.25*s,y-bh*s,bw*.25*s,bh*s,c.s,4);for(let i=1;i<5;i++)R_(cx-bw*.42*s,y-bh*s*(i*.17),bw*.6*s,2,'#6d8bd6');y-=bh*s;
+  const ah=dia*.12*s;R_(cx-dia/2*s,y-ah,dia*s,ah,c.a);lb.push([cx+dia/2*s,y-ah/2,'Armature',k.arm]);y-=ah;
+  if(L.ex){const E=eh*s;q.push(`<path d="M${cx-dia/2*s} ${y}L${cx-h.S0/2*s} ${y-E*.8}V${y-E}H${cx+h.S0/2*s}V${y-E*.8}L${cx+dia/2*s} ${y}Z" fill="${c.e}"/><path d="M${cx} ${y}V${y-E*.8}M${cx-dia/4*s} ${y}L${cx-h.S0/4*s} ${y-E*.8}M${cx+dia/4*s} ${y}L${cx+h.S0/4*s} ${y-E*.8}" stroke="#7486b5" stroke-width="2"/>`);lb.push([cx+h.S0/2*s,y-E*.9,'Head expander',m.exp]);y-=E}
+  R_(cx-fw/2*s,y-h.tf*s,fw*s,h.tf*s,c.f);lb.push([cx+fw/2*s,y-h.tf*s/2,'Fixture',m.fix]);y-=h.tf*s;
+  dutBox(cx,y,s);arrow(cx,y-D.H*s-4,'v')}
+ else{const pl=h.S0,tw=bh*1.1+dia*.45+pl+20,th=D.H+h.tf+S.as.ts+Math.max(bw*.62,200),s=Math.min(av/tw,(H-40)/Math.max(th,bw*1.05)),yb=H-6,yT=yb-Math.max(bw*.62,200)*s;let x=8+Math.max(0,(av-tw*s)/2);const yc=yT-S.as.ts*s/2;
+  const bh2=Math.min(bw*s,(yb-yc)*2);R_(x,yc-bh2/2,bh*s,bh2,c.b,4);R_(x,yc+bh2*.25,bh*s,bh2*.25,c.s,4);for(let i=1;i<5;i++)R_(x+bh*s*i*.17,yc-bh2*.4,2,bh2*.55,'#6d8bd6');x+=bh*s;
+  const ar=Math.min(dia*s,bh2*.8);R_(x,yc-ar/2,dia*.12*s,ar,c.a);x+=dia*.12*s;const bx=dia*.3*s;q.push(`<path d="M${x} ${yc-ar*.4}L${x+bx} ${yc-S.as.ts*s/2-1}V${yc+S.as.ts*s/2+1}L${x} ${yc+ar*.4}Z" fill="${c.e}"/>`);lb.push([x+bx/2,yc+ar*.12,'Armature and bar',(k.arm||0)+m.bar,1]);x+=bx;
+  R_(x+10*s,yT+3,(pl-20)*s,yb-yT-3,c.g);R_(x+pl*.6*s,yT+3,(pl*.4-10)*s,yb-yT-3,'#5b6d9d');R_(x,yc-S.as.ts*s/2,pl*s,S.as.ts*s,c.a);lb.push([x+pl*s,yc,'Slip plate',m.plate]);
+  const cx=x+pl/2*s;let y=yc-S.as.ts*s/2;R_(cx-fw/2*s,y-h.tf*s,fw*s,h.tf*s,c.f);lb.push([cx+fw/2*s,y-h.tf*s/2,'Fixture',m.fix]);y-=h.tf*s;dutBox(cx,y,s);arrow(cx,y-D.H*s-14,'h');}
+ function dutBox(cx,y,s){R_(cx-D.L/2*s,y-D.H*s,D.L*s,D.H*s,c.d,2);R_(cx+D.L*.28*s,y-D.H*s,D.L*.22*s,D.H*s,'#d32f70',2);const gy=y-m.cg*s,gx=cx+(D.off||0)*s;q.push(`<circle cx="${gx}" cy="${gy}" r="6" fill="#fff" stroke="#0b1f4b" stroke-width="2"/><path d="M${gx} ${gy}V${gy-6}A6 6 0 0 1 ${gx+6} ${gy}ZM${gx} ${gy}V${gy+6}A6 6 0 0 1 ${gx-6} ${gy}Z" fill="#0b1f4b"/>`);lb.push([cx+D.L/2*s,y-D.H*s/2,'DUT',m.dut])}
+ function arrow(x,y,d){q.push(d==='v'?`<path d="M${x} ${y}V${y-20}M${x-5} ${y-6}L${x} ${y}L${x+5} ${y-6}M${x-5} ${y-14}L${x} ${y-20}L${x+5} ${y-14}" stroke="#fff" stroke-width="2" fill="none"/>`:`<path d="M${x-22} ${y}H${x+22}M${x-16} ${y-5}L${x-22} ${y}L${x-16} ${y+5}M${x+16} ${y-5}L${x+22} ${y}L${x+16} ${y+5}" stroke="#fff" stroke-width="2" fill="none"/>`)}
+ const bar1=lb.find(l=>l[4]),o=lb.filter(l=>!l[4]).sort((a,b)=>a[1]-b[1]);const lx=W-LW+4;let py=-99;for(const l of o){l.y=Math.max(l[1],py+38,18);py=l.y}let mx=H-(bar1?84:46);for(const l of[...o].reverse()){l.y=Math.min(l.y,mx);mx=l.y-38}
+ for(const l of o)q.push(`<path d="M${l[0]+2} ${l[1]}L${lx-10} ${l.y}H${lx-4}" stroke="#9db0e0" fill="none"/><text x="${lx}" y="${l.y+1}" fill="#c9d3ee">${l[2]}</text><text x="${lx}" y="${l.y+17}" fill="#fff" style="font-weight:700">${fm(l[3])} kg</text>`);
+ if(bar1)q.push(`<text x="${lx}" y="${H-44}" fill="#c9d3ee">${LW<150?'Arm. + bar':bar1[2]}</text><text x="${lx+(LW<150?78:122)}" y="${H-44}" fill="#fff" style="font-weight:700">${LW<150?fm(bar1[3]):''}</text>`+(LW<150?'':`<text x="${lx}" y="${H-28}" fill="#fff" style="font-weight:700">${fm(bar1[3])} kg</text>`));
+ q.push(`<text x="${lx}" y="${H-8}" fill="#fff" style="font-weight:700">Total ${fm(L.tot+(k.arm||0))} kg</text>`);el.innerHTML=q.join('')}
+/* charts */
+function chart(o){const box=$('charts'),el=document.createElementNS('http://www.w3.org/2000/svg','svg');const W=box.clientWidth||600,H=o.H||330,l=62,r=26,t=34,b=44;el.setAttribute('height',H);el.setAttribute('role','img');el.setAttribute('aria-label',`${o.y} against ${o.x}`);
+ const lg=Math.log10,xs=o.s.flatMap(s=>s.p.map(p=>p[0])),ys=o.s.flatMap(s=>s.p.map(p=>p[1]));let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),xt=[],yt=[];
+ if(x0===x1){x0/=1.5;x1*=1.5}
+ if(o.log){y0=10**Math.floor(lg(y0)+1e-9);y1=10**Math.ceil(lg(y1*1.15));for(let e=Math.floor(lg(x0));e<=lg(x1);e++)for(const m of[1,2,5]){const v=m*10**e;if(v>=x0*.999&&v<=x1*1.001)xt.push(v)}const n=Math.round(lg(y1/y0)),st=Math.ceil(n/5);for(let e=0;e<=n;e+=st)yt.push(+(y0*10**e).toPrecision(1))}
+ else{const nice=(a,b,n)=>{const q=(b-a)/n,p=10**Math.floor(lg(q)),k=[1,2,5,10].find(k=>k*p>=q)*p,z=[];for(let v=Math.ceil(a/k-1e-9)*k;v<=b+k*1e-6;v+=k)z.push(+v.toPrecision(6));return z};const pd=(y1-y0)*.08||1;y0-=pd;y1+=pd;xt=nice(x0,x1,W<500?5:8);yt=nice(y0,y1,4)}
+ const X=v=>l+(o.log?lg(v/x0)/lg(x1/x0):(v-x0)/(x1-x0))*(W-l-r),Y=v=>H-b-(o.log?lg(v/y0)/lg(y1/y0):(v-y0)/(y1-y0))*(H-t-b);
+ const tf=v=>o.log&&v<.001?v.toExponential(0):fm(v);let lastx=-99;
+ el.innerHTML=yt.map(v=>`<path d="M${l} ${Y(v)}H${W-r}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end" fill="var(--mut)">${v<0?'−'+fm(-v):tf(v)}</text>`).join('')+xt.map(v=>{const p=X(v);if(p-lastx<40||p>W-r-8&&W-r-p<0)return'';lastx=p;return`<text x="${p}" y="${H-b+20}" text-anchor="middle" fill="var(--mut)">${v<0?'−'+fm(-v):fm(v)}</text>`}).join('')+`<text x="${l}" y="${H-4}" fill="var(--mut)">${o.x}</text><text x="2" y="14" fill="var(--ink)" style="font-weight:700">${o.y}</text>`+
+ (o.b||[]).map(z=>{const a=X(Math.max(x0,z[0])),w=Math.max(3,X(Math.min(x1,z[1]))-a);return`<rect x="${a}" y="${t}" width="${w}" height="${H-t-b}" fill="var(--hot)" opacity=".22"/>`}).join('')+
+ o.s.map(s=>`<path d="${s.p.map((p,i)=>(i&&!p[2]?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round" ${s.da?'stroke-dasharray="7 5"':''}/>${s.p.length<2||s.dot?s.p.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${s.c}"/>`).join(''):''}`).join('')+'<g></g>';
+ const G=el.lastChild;el.onpointerleave=()=>G.innerHTML='';el.onpointermove=ev=>{const px=ev.clientX-el.getBoundingClientRect().left;if(px<l||px>W-r)return G.innerHTML='';const v=o.log?x0*(x1/x0)**((px-l)/(W-l-r)):x0+(px-l)/(W-l-r)*(x1-x0);
+  const q=o.s.map(s=>{for(let i=1;i<s.p.length;i++){const a=s.p[i-1],c=s.p[i];if(c[2]||v<a[0]||v>c[0]||c[0]===a[0])continue;const u=o.log?lg(v/a[0])/lg(c[0]/a[0]):(v-a[0])/(c[0]-a[0]);return[s,o.log?a[1]*(c[1]/a[1])**u:a[1]+(c[1]-a[1])*u]}}).filter(Boolean);if(!q.length)return G.innerHTML='';
+  const tx=[`${fm(v)} ${o.xu}`,...q.map(z=>`${z[0].n}: ${z[1]<0?'−':''}${fm(Math.abs(z[1]))} ${o.yu}`)],w=Math.max(...tx.map(s=>s.length))*7.6+16,bx=px+w+14>W?px-w-10:px+10;
+  G.innerHTML=`<path d="M${px} ${t}V${H-b}" stroke="var(--ink)"/>${q.map(z=>`<circle cx="${px}" cy="${Y(z[1])}" r="5" fill="${z[0].c}" stroke="var(--pan)" stroke-width="2"/>`).join('')}<rect x="${bx}" y="${t+4}" width="${w}" height="${tx.length*19+10}" rx="4" fill="var(--bg)" stroke="var(--line)"/>${tx.map((s,i)=>`<text x="${bx+8}" y="${t+23+i*19}" fill="var(--ink)">${esc(s)}</text>`).join('')}`};
+ box.append(el)}
+function draw(){drawing('dv','v');drawing('dh','h');const t=S.tests[S.sel],p=R.P[S.sel];$('charts').innerHTML='';$('stat').innerHTML='';if(!t)return;if(p.err){$('stat').innerHTML=`<p class="bad">This test ${esc(p.err)}.</p>`;return}
+ const st=[];if(p.shock)st.push([fm(p.apk)+' g','peak'],[fm(p.s.dV)+' m/s','pulse velocity change']);else{if(p.ar)st.push([fm(p.ar)+' g rms',t.type==='mixed'?'random part':'overall']);if(p.as)st.push([fm(p.as)+' g pk',t.type==='mixed'?'tones added':'peak'])}
+ st.push([fm(p.v)+' m/s',"peak velocity"],[fm(p.d*1000)+' mm','pk-pk displacement']);$('stat').innerHTML=st.map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
+ const add=h=>$('charts').insertAdjacentHTML('beforeend',h),key=(c,n,d)=>`<span class="row" style="gap:8px"><svg width="26" height="6" style="width:26px"><path d="M0 3H26" stroke="${c}" stroke-width="3" ${d?'stroke-dasharray="7 5"':''}/></svg><small>${esc(n)}</small></span>`;
+ if(p.shock){const q=p.s.pts;for(const[i,y,u]of[[1,'Acceleration, g','g'],[2,'Velocity, m/s','m/s'],[3,'Displacement, mm','mm']])chart({H:200,x:'Time, ms (main pulse starts at 0)',xu:'ms',y,yu:u,s:[{n:y.split(',')[0],c:'var(--blue)',p:q.map(z=>[z[0],z[i]])}]})}
+ else if(t.type==='sine'){const s=[];for(const[f1,f2,k,L]of[...t.seg].sort((a,b)=>a[0]-b[0])){s.push([f1,sineAt(k,L,f1),s.length&&f1>s[s.length-1][0]*1.001?1:0]);if(f2>f1)s.push([f2,sineAt(k,L,f2)])}
+  const ser=[{n:'Test',c:'var(--blue)',p:s,dot:t.seg.some(z=>z[0]===z[1])}],k=S.shk[cur()];
+  if(R.h&&k&&!R.err.length&&[k.fs,k.a,k.v,k.d,k.arm,k.dia].every(pos)){const M=Math.max(...['v','h'].filter(a=>t[a]).map(a=>load(R.h,S,a,k.dia).tot),0)+k.arm,Q=S.as,a=p.fmin,z=Math.max(p.fmax,a*1.01),l=[];for(let i=0;i<=80;i++){const f=a*(z/a)**(i/80),w=2*PI*f;l.push([f,Math.min(k.fs*1000/M/g0/(1+Q.sf/100),k.a,k.v*w/g0/(1+Q.sv/100),k.d/2000*w*w/g0/(1+Q.sd/100))])}ser.push({n:'Shaker limit',c:'var(--hot)',da:1,p:l});add(`<div class="row" style="gap:8px 24px">${key('var(--blue)','Test level')}${key('var(--hot)',`Limit of ${k.name}, loaded, after margins`,1)}</div>`)}
+  chart({log:1,x:'Frequency, Hz',xu:'Hz',y:'Acceleration, g pk',yu:'g',s:ser})}
+ else{const bd=t.type==='mixed'?t.tone.map(z=>[z[0],z[1]]):[],ser=[{n:'PSD',c:'var(--blue)',p:t.psd.map(z=>[z[0],z[1]]),dot:1}];
+  if(t.type==='mixed'){t.nb.forEach((z,i)=>ser.push({n:'Narrowband '+(i+1),c:'var(--blue)',da:1,p:[[z[0]-z[2]/2,z[3]],[z[1]+z[2]/2,z[3]]]}));add(`<div class="row" style="gap:8px 24px">${key('var(--blue)','Background PSD')}${t.nb.length?key('var(--blue)','Narrowband sweep range',1):''}${bd.length?key('var(--hot)','Tone sweep range (shaded)'):''}</div>`)}
+  chart({log:1,x:'Frequency, Hz',xu:'Hz',y:'PSD, g²/Hz',yu:'g²/Hz',s:ser,b:bd})}}
+function all(){inputs();shown=-2;out()}
+document.addEventListener('input',e=>{const p=e.target.dataset?.p;if(!p||e.target.type==='checkbox'||e.target.dataset.s)return;push(p);const s=S.sk==null&&p.startsWith('shk')?cur():null;if(s!=null)S.sk=s;const v=e.target.value;set(p,e.target.dataset.t?v:v===''||!isFinite(+v)?null:+v);if(/^tests\.\d+\.name$/.test(p))$('tab'+S.sel).textContent=v+(S.tests[S.sel].on?'':' (off)');out()});
+document.addEventListener('change',e=>{const t=e.target,p=t.dataset?.p;if(p&&t.type==='checkbox'){doIt(()=>set(p,t.checked));$(p)?.focus()}else if(p&&t.dataset.s){doIt(()=>set(p,t.value));$(p)?.focus()}
+ else if(t.id==='new'&&t.value){const v=t.value;doIt(()=>{const x=cl(T[v]);let n=x.name,i=2;while(S.tests.some(q=>q.name===n))n=x.name+' '+i++;x.name=n;S.tests.push(x);S.sel=S.tests.length-1})}
+ else if(t.id==='pre'&&t.value){const v=t.value;doIt(()=>Object.assign(S.tests[S.sel],cl(PRE[S.tests[S.sel].type][v])))}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,T0=S.tests[S.sel];
+ if(d.tab){S.sel=+d.tab;last='';all();$('tab'+S.sel).focus()}
+ else if(d.pick){S.sk=+d.pick;out();$('pick'+d.pick).focus()}
+ else if(d.add)doIt(()=>{const a=T0[d.add],l=a[a.length-1];a.push(d.add==='psd'?(l?[l[0]?l[0]*2:null,l[1]]:[20,.01]):d.add==='seg'?(l?[l[1],l[1]?l[1]*2:null,'a',l[2]==='a'?l[3]:5]:[10,500,'a',1]):d.add==='tone'?[50,60,1]:[50,100,10,.05])});
+ else if(d.del)doIt(()=>{const a=d.del.split('.'),i=+a.pop();get(a.join('.')).splice(i,1)});
+ else if(b.id==='dupT')doIt(()=>{const c=cl(T0);c.name+=' copy';S.tests.splice(++S.sel,0,c)});
+ else if(b.id==='delT')doIt(()=>{S.tests.splice(S.sel,1);S.sel=Math.max(0,S.sel-1)});
+ else if(b.id==='addS')doIt(()=>{const o={name:'New shaker'};SF.forEach(f=>o[f[0]]=null);S.shk.push(o);S.sk=S.shk.length-1});
+ else if(b.id==='dupS'){const i=cur();doIt(()=>{const c=cl(S.shk[i]);c.name+=' copy';S.shk.splice(i+1,0,c);S.sk=i+1})}
+ else if(b.id==='delS'){const i=cur();doIt(()=>{S.shk.splice(i,1);S.sk=null})}
+ else if(b.id==='reset')doIt(()=>{S=cl(DEF)});
+ else if(b.id==='undo'&&hist.length){S=JSON.parse(hist.pop());last='';all()}
+ else if(b.id==='dopaste'){const L=$('paste').value.split(/\n/).map(s=>s.trim()).filter(Boolean),r=L.map(s=>s.split(/[\s,;]+/).map(Number)),i=r.findIndex(x=>x.length<2||!pos(x[0])||!pos(x[1]));
+  if(L.length<2||i>=0)$('pmsg').textContent=L.length<2?'Paste at least two lines.':`Line ${i+1} is not two positive numbers. Leave out the header row.`;else doIt(()=>{T0.psd=r.map(x=>[x[0],x[1]])})}
+ else if(b.id==='copy'){const done=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy summary',1800)};try{navigator.clipboard.writeText(summary()).then(()=>done('Copied'),()=>done('Copy blocked'))}catch(x){done('Copy blocked')}}});
+function summary(){const h=R.h,D=S.dut,l=['Shaker sizing summary','',verdict()];if(h)l.push('',`DUT: ${D.L} × ${D.W} × ${D.H} mm, ${fm(h.m.dut)} kg${pos(D.m)?'':' (estimated)'}`,`Fixture ${fm(h.m.fix)} kg; head expander ${fm(h.m.exp)} kg; slip plate ${fm(h.m.plate)} kg; driver bar ${fm(h.m.bar)} kg`);
+ l.push('','Tests:');S.tests.forEach((t,i)=>{const p=R.P[i];if(t.on)l.push(`- ${t.name} (${['v','h'].filter(a=>t[a]).map(a=>AX[a]).join(', ')||'no axis'}): `+(p.err||`${p.ar?fm(p.ar)+' g rms, ':''}${p.as?fm(p.as)+' g pk, ':''}${fm(p.v)} m/s pk, ${fm(p.d*1000)} mm pk-pk`))});
+ if(!R.err.length&&!R.req.inf){l.push('',`Ratings needed (margins: force ${S.as.sf}%, velocity ${S.as.sv}%, displacement ${S.as.sd}%):`);R.req.rows.forEach(r=>l.push(`- ${r.n}: ${fm(r.need)} ${r.u} (${r.by})`));l.push('','Shakers:');S.shk.forEach((k,i)=>l.push(`- ${k.name}: ${LAB[R.ev[i].st]}${R.ev[i].w?`, ${pc(R.ev[i].w.use)} on ${R.ev[i].w.n.toLowerCase()}`:''}${R.ev[i].miss?' (some ratings blank)':''}`))}
+ l.push('','Excludes resonances, amplifier and thermal limits. Confirm with the supplier.');return l.join('\n')}
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(S)draw()}});document.fonts?.ready.then(()=>S&&draw());
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
