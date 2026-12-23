@@ -4,7 +4,9 @@ Electrodynamic shaker sizing tool. Enter the test item (DUT) and its random, sin
 
 ## Use
 
-Download `index.html` and open it in a browser. There is nothing to install or build. Your inputs are saved in that browser only.
+Open the live tool: **https://nosirum.github.io/ShakerSizer/**
+
+To use it offline, download `index.html` and open it in a browser. There is nothing to install or build. Your inputs are saved in that browser only.
 
 ## Before relying on a result
 
