@@ -19,6 +19,12 @@ To use it offline, download `index.html` and open it in a browser. There is noth
 
 These are default levels. Check them against the current issue of the standard and your own test specification. GEVS gives no general sine level, so none is included.
 
+## Sign-in
+
+`worker.js` and `wrangler.jsonc` serve the page from Cloudflare Workers behind Cloudflare Access. The Worker sends the page only to people Access has signed in, and shows their email address with a sign-out link. Without Access it answers "Sign-in required".
+
+Who may sign in is set in Cloudflare Zero Trust, not in this repository. The GitHub Pages copy has no sign-in.
+
 ## Before relying on a result
 
 - Shaker and head expander ratings come from HBK's LDS product data sheets, listed at the foot of the page. Check them against the current edition.
