@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TANDM Shaker Sizing Tool</title>
-<meta name="claude:search" content="TANDM electrodynamic shaker sizing calculator. Enter a test item's size and mass and its random, sine, shock and mixed-mode vibration tests to get the force, velocity, displacement and payload ratings needed, then see which HBK LDS shaker fits. Navy and teal TANDM page with scale drawings of the vertical and slip table set-ups and profile charts. Also: vibration test system selector, LDS shaker selector, shaker force calculator.">
+<meta name="claude:search" content="TANDM electrodynamic shaker sizing calculator. Enter a test item's size and mass and its random, sine, shock and mixed-mode vibration tests to get the force, velocity, displacement and payload ratings needed, then see which HBK LDS shaker fits. Navy and teal TANDM page with scale drawings of the vertical and slip table set-ups and profile charts. Profile library of MIL-STD-810H, NASA GEVS and SpaceX rideshare vibration and shock tests. Also: vibration test system selector, LDS shaker selector, shaker force calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap">
 <style>
 /* lining, equal-width digits from Raleway (SIL Open Font License 1.1); the hosted font only has old-style ones */
@@ -34,6 +34,7 @@ button{min-height:44px;padding:0 14px;background:var(--fld);border:1px solid var
 button:hover{border-color:var(--c1)}button:disabled{opacity:.5;cursor:default}
 .dark button{background:var(--band);color:#fff;border-color:#7fa9b8}.dark button:hover{border-color:var(--teal)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+dialog{border:0;padding:0;width:min(860px,calc(100vw - 24px));height:min(780px,calc(100dvh - 24px));background:var(--bg);color:var(--ink);border-radius:8px}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#00263cb0}.lt,.lf{padding:16px 20px;background:var(--pan)}.lt h2{margin:0}.lf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lb{flex:1;overflow:auto;padding:12px 20px}.lb h3{margin:22px 0 4px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;margin:0}.li input{accent-color:var(--c1);width:20px;height:20px;margin:2px 0 0}.li b{display:block}.li small{display:block}
 .tabs button[aria-pressed=true]{background:light-dark(#003b5c,#00bab3);border-color:light-dark(#003b5c,#00bab3);color:light-dark(#fff,#00263c)}
 .rows{display:grid;gap:8px;margin:12px 0}.r{display:grid;gap:8px;align-items:end}
 .r.p{grid-template-columns:1fr 1fr 44px}.r.s{grid-template-columns:1fr 1fr 1.6fr 1fr 44px}.r.t3{grid-template-columns:1fr 1fr 1fr 44px}.r.t4{grid-template-columns:1fr 1fr 1fr 1.2fr 44px}
@@ -66,6 +67,10 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;font-weight:500;p
  <p style="margin-block:12px 18px;max-width:56ch">Enter the test item and its vibration tests to find the HBK LDS® shaker that fits. It opens with an example.</p>
  <div class="row"><button id="undo">Undo</button><button id="copy">Copy summary</button><button id="reset">Reset to example</button></div></div>
 </header>
+<dialog id="libd" aria-labelledby="libh"><div class="lt"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="libh">Profile library</h2><button id="closelib">Close</button></div>
+<div class="g2"><label for="libq">Search<input id="libq" type="search" placeholder="truck, C-130, GEVS…"></label><label for="libg">Group<select id="libg"></select></label></div></div>
+<div class="lb"><p class="mut">Vertical and axial profiles load on the vertical set-up, the others on the slip table. Change this in the test if your item mounts another way.</p><p class="mut">GEVS has no general sine level. It asks for one from the mission’s coupled loads analysis.</p><div id="liblist"></div></div>
+<div class="lf"><button id="libadd">Add</button><button id="librep">Replace all tests</button><span id="libn" role="status"></span></div></dialog>
 <div id="bar"><div id="verdict" role="status"></div></div>
 <section class="band dark" style="padding-top:12px;padding-bottom:32px"><div class="draws">
  <div><h3>Vertical set-up</h3><svg id="dv" height="300" role="img" aria-label="Scale drawing of the vertical set-up"></svg></div>
@@ -76,7 +81,7 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;font-weight:500;p
  <div><h2>Test item (DUT)</h2><p class="mut">Leave the mass blank to estimate it from the envelope.</p><div class="g" id="dut"></div></div>
  <div><h2>Moving hardware</h2><p class="mut">Head expander masses are HBK’s for the size needed. The other grey figures are estimates. Type a real mass over any of them.</p><div class="g" id="hw"></div></div>
 </div></section>
-<section class="band pan"><div><h2>Vibration tests</h2><p class="mut">The shaker must cover every included test. Select one to edit it.</p><div class="row tabs" id="tabs"></div></div>
+<section class="band pan"><div><h2>Vibration tests</h2><p class="mut">The shaker must cover every included test. Select one to edit it.</p><div class="row tabs" id="tabs"></div><button id="openlib" style="margin-top:12px">Add from profile library</button></div>
  <div class="two" style="margin-top:22px"><div id="edit"></div><div><div class="stat" id="stat"></div><div id="charts"></div></div></div></section>
 <section class="band"><div><h2>Ratings the shaker needs</h2><p class="mut" id="reqn"></p><table id="req" class="stack"><thead><tr><th>Rating</th><th>Needed</th><th>Before margin</th><th>Set by</th></tr></thead><tbody></tbody></table><ul id="notes"></ul></div></section>
 <section class="band pan"><div><h2>Shaker comparison</h2><p class="mut">HBK LDS shakers, each with the amplifier named. Smaller amplifiers lower the ratings. The line across each bar marks 100% of the rating, margin included.</p>
@@ -91,7 +96,7 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;font-weight:500;p
 <p><b>Sine.</b> Each segment holds displacement, velocity or acceleration constant. Peaks are taken at the segment ends.</p>
 <p><b>Shock.</b> Pre- and post-pulses are split so velocity and displacement both finish at zero. Without pre-positioning, the stroke is twice the larger one-sided travel.</p>
 <p><b>Mixed mode.</b> Tones add at their peaks on top of the random crest, and narrowbands add in mean square, each at its worst sweep position. Force use is the sine share plus the random share, which is conservative.</p>
-<p><b>Not included.</b> Fixture and DUT resonances, cross-axis motion, amplifier voltage and current limits, duty cycle and thermal limits. Ask the supplier to confirm these for your load and profile.</p>
+<p><b>Profile library.</b> Levels are taken from MIL-STD-810H, NASA GEVS (GSFC-STD-7000A) and SpaceX’s user guides. Check the current issue and your own test specification. These are defaults, and the standards prefer measured or mission data.</p><p><b>Not included.</b> Fixture and DUT resonances, cross-axis motion, amplifier voltage and current limits, duty cycle and thermal limits. Ask the supplier to confirm these for your load and profile.</p>
 <p><b>HBK ratings.</b> Values come from HBK’s LDS product data sheets, using the raised-insert armature mass where one is given. HBK states random and shock force for a payload of about twice the armature mass, and shock for a 2 ms pulse. Longer pulses are often limited by velocity or stroke, which are checked separately.</p>
 <p><b>Shock velocity.</b> Only the V8750 sheet gives one. Other shakers are checked against their sine velocity, which is cautious.</p>
 <p><b>Head expanders and slip tables.</b> Sizes are HBK’s standard ones: 610, 762, 1,000 and 1,220 mm expanders, and 600, 750, 900, 1,220 and 1,500 mm slip tables. HBK does not publish slip plate masses or most moment limits here, so plate masses are estimated and moments need confirming.</p>
@@ -175,11 +180,84 @@ const T={
  sine:{name:'Swept sine',type:'sine',on:true,v:true,h:true,seg:[[10,59.6,'d',.7],[59.6,500,'a',5]]},
  shock:{name:'Shock',type:'shock',on:true,v:true,h:true,shape:'half',A:30,D:11,pp:20,cs:'rect',off:false},
  mixed:{name:'Sine on random',type:'mixed',on:true,v:true,h:true,psd:[[10,.002],[100,.01],[500,.01],[2000,.001]],nb:[],tone:[[25,30,1.5],[95,110,3]]}};
-const PRE={
- random:{'MIL-STD-810 minimum integrity, 7.7 g rms':{psd:[[20,.04],[1000,.04],[2000,.01]]},'NAVMAT P-9492 screening, 6.1 g rms':{psd:[[20,.01],[80,.04],[350,.04],[2000,.007]]},'MIL-STD-810 US highway truck, vertical, 1.0 g rms':{psd:[[10,.015],[40,.015],[500,.00015]]}},
- sine:{'0.35 mm amplitude / 5 g, 10–500 Hz':{seg:[[10,59.6,'d',.7],[59.6,500,'a',5]]},'0.15 mm amplitude / 2 g, 10–150 Hz':{seg:[[10,57.6,'d',.3],[57.6,150,'a',2]]},'1.5 mm amplitude / 20 g, 10–2,000 Hz':{seg:[[10,57.6,'d',3],[57.6,2000,'a',20]]}},
- shock:{'15 g, 11 ms half-sine':{shape:'half',A:15,D:11},'30 g, 18 ms half-sine':{shape:'half',A:30,D:18},'50 g, 11 ms half-sine':{shape:'half',A:50,D:11},'20 g, 11 ms terminal-peak sawtooth':{shape:'tps',A:20,D:11},'40 g, 11 ms terminal-peak sawtooth':{shape:'tps',A:40,D:11}},
- mixed:{'Two tones on random':{psd:T.mixed.psd,nb:[],tone:T.mixed.tone},'Two swept narrowbands on random':{psd:[[5,.001],[20,.01],[500,.01],[2000,.001]],nb:[[30,80,10,.1],[60,160,20,.05]],tone:[]}}};
+/*LIB*/
+// Profile library. Rows: [id, name, axes (v = vertical set-up, h = slip table, b = both), type, data, source, test time, published g rms]
+const r4=x=>+x.toPrecision(4),dB=(p,d)=>p.map(([f,w])=>[f,r4(w*10**(d/10))]),xg=(s,k)=>s.map(([a,b,c,l])=>[a,b,c,r4(l*k)]);
+// GEVS Tables 2.4-3 and 2.4-4: level falls with component mass W, kg
+const gev=pl=>W=>{const w=Math.min(Math.max(W,22.7),181.4),p=pl*22.7/w,e=w<=59?p*.1625:.01;return[[20,r4(e)],[50,r4(p)],[800,r4(p)],[2000,r4(e)]]};
+const wmn=W=>{const w=Math.min(Math.max(W,45.4),181.6),p=.04*45.4/w;return[[20,.01],[r4(Math.max(20,80*45.4/w)),r4(p)],[r4(Math.min(2000,500*w/45.4)),r4(p)],[2000,.01]]};
+const TT='MIL-STD-810H Table 514.8',FG='MIL-STD-810H Figure 514.8',SH='MIL-STD-810H Table 516.8',half=(A,D)=>({shape:'half',A,D}),tps=(A,D)=>({shape:'tps',A,D});
+const heli=(p,n,k,w)=>({psd:[[10,w],[100,w*10],[300,w*10],[500,w]],nb:[],tone:[p,n*p,2*n*p,3*n*p].map(f=>{f=r4(f);const a=f<=10?.7/(10.7-f):f<=25?.1*k*f:f<=40?2.5*k:f<=50?(6.5-.1*f)*k:1.5*k;return[f,f,r4(a)]})});
+const CWV=[[5,.12765],[6,.12926],[7,.3],[8,.3],[9,.1],[12,.1],[14,.15],[16,.15],[19,.04],[90,.006],[125,.004],[190,.004],[211,.006],[440,.006],[500,.00204]];
+const RS=[[20,.01],[50,.015],[700,.015],[800,.03],[925,.03],[2000,.00644]],CT=[[20,.0044],[100,.0044],[300,.01],[700,.01],[800,.015],[925,.015],[2000,.00322]];
+const CA=[[5,6,'a',1.67],[6,8,'a',1.78],[8,11,'a',1.89],[11,60,'a',2],[60,100,'a',2]],CL=[[5,40,'a',1.4],[40,100,'a',1.8]],RG='SpaceX Rideshare Payload User’s Guide v11, Table ',CG='SpaceX Cake Topper Payload User’s Guide v2, Table ',q2='2 min per axis',q1='1 min per axis',s4='Sweep at 4 oct/min',s2='Sweep at 2 oct/min';
+const LIB=[
+['Road and rail transport',[
+ ['ccv','US highway truck, vertical','v','random',[[5,.015],[40,.015],[500,.00015]],TT+'C-I','60 min per axis for each 1,609 km',1.08],
+ ['cct','US highway truck, transverse','h','random',[[5,.00013],[10,.00013],[20,.00065],[30,.00065],[78,.00002],[79,.00019],[120,.00019],[500,.00001]],TT+'C-I','60 min per axis for each 1,609 km',.21],
+ ['ccl','US highway truck, longitudinal','h','random',[[5,.0065],[20,.0065],[120,.0002],[121,.003],[200,.003],[240,.0015],[340,.00003],[500,.00015]],TT+'C-I','60 min per axis for each 1,609 km',.76],
+ ['cce','US highway truck, any orientation','b','random',[[5,.015],[40,.015],[120,.002025],[121,.003],[200,.003],[240,.0015],[266,.000475],[500,.00015]],TT+'C-II','60 min per axis for each 1,609 km',1.17],
+ ['cwv','Military wheeled vehicle, vertical','v','random',CWV,TT+'C-VII','40 min per axis for 805 km',2.24],
+ ['cwt','Military wheeled vehicle, transverse','h','random',[[5,.0407],[6,.04415],[7,.11],[8,.11],[9,.0425],[12,.0425],[14,.074],[16,.074],[19,.02],[100,.00074],[189,.0013],[350,.004],[425,.004],[482,.0021],[500,.00142]],TT+'C-VII','40 min per axis for 805 km',1.45],
+ ['cwl','Military wheeled vehicle, longitudinal','h','random',[[5,.01848],[6,.02373],[7,.05],[8,.05],[9,.02016],[12,.02016],[14,.05],[16,.05],[19,.0103],[23,.0103],[25,.00833],[66,.00114],[84,.00107],[90,.00167],[165,.00151],[221,.00333],[455,.00296],[500,.00204]],TT+'C-VII','40 min per axis for 805 km',1.32],
+ ['cwe','Military wheeled vehicle, any orientation','b','random',CWV,TT+'C-VIII','40 min per axis for 805 km',2.24],
+ ['twv','Two-wheeled trailer, vertical','v','random',[[5,.2],[7,.4],[8,.4],[10,.0509],[20,.04],[43,.10036],[50,.03079],[105,.075],[150,.02964],[259,.04636],[332,.0097],[500,.00537]],TT+'C-IV','32 min per axis for 51.5 km',3.98],
+ ['twt','Two-wheeled trailer, transverse','h','random',[[5,.05],[7,.065],[8,.065],[11,.022],[87,.00306],[475,.00108],[500,.00046]],TT+'C-IV','32 min per axis for 51.5 km',1.22],
+ ['twl','Two-wheeled trailer, longitudinal','h','random',[[5,.05418],[7,.1],[8,.1],[13,.014],[21,.0378],[23,.0378],[25,.017],[76,.0031],[100,.08],[140,.05354],[155,.00551],[500,.00456]],TT+'C-IV','32 min per axis for 51.5 km',2.52],
+ ['twe','Two-wheeled trailer, any orientation','b','random',[[5,.2],[7,.4],[8,.4],[10,.0509],[20,.04],[43,.10036],[50,.03079],[98,.0691],[100,.08],[140,.05354],[143,.0335],[150,.02964],[259,.04636],[332,.0097],[500,.00537]],TT+'C-V','32 min per axis for 51.5 km',4.03],
+ ['rail','Rail cargo','b','random',[[1,.000105],[3,.003],[80,.003],[350,.000045]],FG+'C-17','12 h per axis for 4,800 km']]],
+['Aircraft',[
+ ['jge','Jet cargo, aircraft unknown','b','random',[[15,.01],[106,.01],[150,.02],[500,.02],[2000,.0013]],TT+'C-IX','1 min per take-off',4.02],
+ ['jc5','Jet cargo, C-5','b','random',[[15,.003],[1000,.003],[2000,.00075]],TT+'C-IX','1 min per take-off',2.11],
+ ['jkc','Jet cargo, KC-10','b','random',[[15,.0038],[1000,.0038],[2000,.00095]],TT+'C-IX','1 min per take-off',2.38],
+ ['je3','Jet cargo, KC-135 and E-3','b','random',[[10,.002],[67,.002],[150,.01],[500,.01],[2000,.00063]],TT+'C-IX','1 min per take-off',2.8],
+ ['j17','Jet cargo, C-17 main floor','b','random',[[5,.005],[67,.005],[150,.025],[500,.025],[2000,.0016]],TT+'C-IX','1 min per take-off',4.43],
+ ['j37','Jet cargo, T-43A (737)','b','random',[[10,.015],[20,.015],[34,.003],[47,.003],[80,.015],[500,.015],[2000,.00095]],TT+'C-IX','1 min per take-off',3.54],
+ ['ckv','C-130K, 4 blades, vertical','v','mixed',{psd:[[10,.0032],[30,.0032],[60,.0002],[150,.0002],[300,.0012],[400,.0012],[500,.0005],[725,.0005],[800,.00045],[943,.00045],[1061,.00015],[1450,.00005],[1500,.0001],[1575,.0001],[1610,.00004],[1800,.000025],[2000,.000025]],nb:[],tone:[[17,17,.5],[68,68,2],[136,136,.6],[204,204,.4]]},TT+'C-XI','1 h per axis for 20 flight hours',.84],
+ ['ckh','C-130K, 4 blades, transverse and longitudinal','h','mixed',{psd:[[10,.0022],[40,.0022],[60,.00015],[125,.00015],[175,.0005],[240,.0009],[325,.00022],[500,.00022],[1000,.00015],[2000,.00002]],nb:[],tone:[[17,17,.2],[68,68,.5],[136,136,.2],[204,204,.1]]},TT+'C-XI','1 h per axis for 20 flight hours',.61],
+ ['cjv','C-130J, 6 blades, vertical','v','mixed',{psd:[[10,.006],[19,.006],[23,.0008],[135,.0008],[260,.0065],[325,.0065],[350,.015],[570,.0015],[720,.004],[930,.0085],[1000,.0045],[1200,.0025],[1300,.0023],[1500,.015],[1600,.01],[1700,.006],[2000,.0045]],nb:[],tone:[[102,102,2.62],[204,204,.99],[306,306,1.25],[408,408,1.03],[510,510,.54]]},TT+'C-XII','1 h per axis for 20 flight hours',3.22],
+ ['cjh','C-130J, 6 blades, transverse and longitudinal','h','mixed',{psd:[[10,.015],[15,.015],[25,.0009],[111,.0004],[162,.0007],[250,.0085],[360,.0003],[530,.0006],[1070,.015],[1680,.0009],[2000,.0015]],nb:[],tone:[[102,102,.9],[204,204,.42],[306,306,.43],[408,408,.25],[510,510,.41]]},TT+'C-XII','1 h per axis for 20 flight hours. These points give 2.61 g rms random but the standard states 2.49, so check them',2.61],
+ ...[['u','UH-1',5.4,2],['a','AH-64',4.86,4]].flatMap(([i,n,p,b])=>[['g','general',1,.001],['p','instrument panel',.7,.001],['s','external stores',1.5,.002]].map(([j,l,k,w])=>['h'+i+j,`Helicopter ${n}, ${l}`,'b','mixed',heli(p,b,k,w),TT+'D-III, main rotor tones','4 h per axis for 2,500 flight hours']))]],
+['Ships',[
+ ['shs','Shipboard sine, 4–33 Hz','b','sine',[[4,15,'d',1.524],[16,25,'d',1.016],[26,33,'d',.508]],'MIL-STD-810H Table 528.1-I','5 min at each 1 Hz step, then 2 h endurance per axis'],
+ ['shr','Shipboard random','b','random',[[1,.001],[100,.001]],FG+'D-11','2 h per axis']]],
+['General screening',[
+ ['mit','Minimum integrity','b','random',[[20,.04],[1000,.04],[2000,.01]],FG+'E-1','1 h per axis. Not for qualification',7.7],
+ ['mih','Helicopter minimum integrity','b','sine',[[5,14,'d',5.1],[14,33,'a',2],[33,52.1,'d',.91],[52.1,500,'a',5]],FG+'E-2','Up to 3 h per axis, 30 min sweeps. Not for qualification'],
+ ['nav','Production screening','b','random',[[20,.01],[80,.04],[350,.04],[2000,.007]],'NAVMAT P-9492','Typically 10 min per axis'],
+ ['s2','Sine 2 g, 10–150 Hz','b','sine',[[10,57.6,'d',.3],[57.6,150,'a',2]],'Common commercial level',''],
+ ['s5','Sine 5 g, 10–500 Hz','b','sine',[[10,59.6,'d',.7],[59.6,500,'a',5]],'Common commercial level',''],
+ ['s20','Sine 20 g, 10–2,000 Hz','b','sine',[[10,57.6,'d',3],[57.6,2000,'a',20]],'Common commercial level','']]],
+['Shock',[
+ ['kf','Functional shock, flight equipment','b','shock',tps(20,11),SH+'-IV','3 shocks each way per axis'],
+ ['kg','Functional shock, ground equipment','b','shock',tps(40,11),SH+'-IV','3 shocks each way per axis. Use 20 g if only carried in trucks'],
+ ['kw','Functional shock, captive carry','b','shock',tps(30,11),SH+'-IV','3 shocks each way per axis'],
+ ['kcf','Crash hazard, flight equipment','b','shock',tps(40,11),SH+'-XIII','2 shocks each way per axis'],
+ ['kcg','Crash hazard, ground equipment','b','shock',tps(75,6),SH+'-XIII','2 shocks each way per axis'],
+ ['kn','Transport shock, on road','b','shock',tps(7.6,11),SH+'-VII','Highest of three levels: 42 at 5.1 g, 21 at 6.4 g, 3 at 7.6 g'],
+ ['ko','Transport shock, off road','b','shock',tps(15.2,5),SH+'-VII','Highest of three levels: 42 at 10.2 g, 21 at 12.8 g, 3 at 15.2 g'],
+ ['kh1','High speed craft I','b','shock',half(20,23),SH+'-V','3 shocks each way per axis'],
+ ['kh2','High speed craft II','b','shock',half(5,23),SH+'-V','800 shocks each way per axis'],
+ ['k15','Half-sine 15 g, 11 ms','b','shock',half(15,11),'Common commercial level',''],
+ ['k30','Half-sine 30 g, 18 ms','b','shock',half(30,18),'Common commercial level',''],
+ ['k50','Half-sine 50 g, 11 ms','b','shock',half(50,11),'Common commercial level','']]],
+['Satellites and launch',[
+ ['gq','GEVS component qualification','b','random',gev(.16),'NASA GSFC-STD-7000A Table 2.4-3',q2+', or 1 min for protoflight. Level follows the DUT mass',14.1],
+ ['ga','GEVS component acceptance','b','random',gev(.08),'NASA GSFC-STD-7000A Table 2.4-3',q1+'. Level follows the DUT mass',10],
+ ['gw','GEVS minimum workmanship','b','random',wmn,'NASA GSFC-STD-7000A Table 2.4-4',q1+'. Level follows the DUT mass',6.8],
+ ['rq','SpaceX rideshare random, qualification','b','random',dB(RS,6),RG+'4-6 + 6 dB',q2],
+ ['rp','SpaceX rideshare random, protoflight','b','random',dB(RS,3),RG+'4-6 + 3 dB',q1],
+ ['ra','SpaceX rideshare random, acceptance','b','random',RS,RG+'4-6',q1+'. Also protoflight for fully containerised CubeSats',5.57],
+ ['rsv','SpaceX rideshare sine, axial, protoflight','v','sine',[[5,100,'a',1.75]],RG+'4-2 × 1.25',s4],
+ ['rsh','SpaceX rideshare sine, lateral, protoflight','h','sine',[[5,100,'a',1.875]],RG+'4-2 × 1.25',s4],
+ ['tp','SpaceX Cake Topper random, protoqualification','b','random',dB(CT,3),CG+'4-7 + 3 dB',q1],
+ ['ta','SpaceX Cake Topper random, acceptance','b','random',CT,CG+'4-7',q1,4.05],
+ ['tsv','SpaceX Cake Topper sine under 500 kg, axial, protoqualification','v','sine',xg(CA,1.25),CG+'4-3 × 1.25',s4+'. The rise from 5 to 15 Hz is stepped, slightly high'],
+ ['tsh','SpaceX Cake Topper sine under 500 kg, lateral, protoqualification','h','sine',xg(CL,1.25),CG+'4-3 × 1.25',s4+'. The rise from 40 to 50 Hz is taken at the higher level']]]];
+const LX={};LIB.forEach(([g,a])=>a.forEach(([id,n,ax,type,d,src,dur,rms])=>LX[id]={id,g,n,ax,type,d,src,dur,rms}));
+const lib=(id,W)=>{const l=LX[id],d=typeof l.d==='function'?l.d(W):cl(l.d),o={name:l.n,type:l.type,on:true,v:l.ax!=='h',h:l.ax!=='v',id};if(typeof l.d==='function')o.mm=W;if(l.type==='random')o.psd=d;else if(l.type==='sine')o.seg=d;else if(l.type==='shock')Object.assign(o,{pp:20,cs:'rect',off:false},d);else Object.assign(o,d);return o};
+const KF=t=>JSON.stringify([t.psd,t.seg,t.tone,t.nb,t.shape,t.A,t.D]),asLib=t=>!!LX[t.id]&&t.type===LX[t.id].type&&KF(t)===KF(lib(t.id,t.mm));
+/*END LIB*/
 const SF=[['fs','Sine force','kN pk'],['fr','Random force','kN rms'],['fsh','Shock force','kN pk'],['v','Velocity','m/s pk'],['vsh','Shock velocity','m/s pk'],['d','Displacement','mm pk-pk'],['a','Max sine acceleration','g pk'],['ag','Max random acceleration','g rms'],['arm','Armature mass','kg'],['dia','Armature diameter','mm'],['pay','Max payload','kg'],['f','Upper frequency','Hz'],['mv','Armature moment','N·m'],['mh','Slip table moment','N·m'],['sl','Largest slip plate','mm, 0 = none'],['hx','Largest head expander','mm, 0 = none']];
 const _=null,HBK=[// name, amplifier, HBK data sheet, then ratings in SF order; _ = not published in the sheets used
 ['V555','LPA1000','BU 3104',.94,.636,1.2,1.5,_,25.4,100,69,.94,110,_,6300,_,_,0,0],
@@ -229,13 +307,21 @@ function inputs(){
  const i=S.sel,t=S.tests[i],b='tests.'+i;
  $('tabs').innerHTML=S.tests.map((x,j)=>`<button id="tab${j}" data-tab="${j}" aria-pressed="${j===i}">${esc(x.name)}${x.on?'':' (off)'}</button>`).join('')+`<select id="new" aria-label="Add a test" style="width:auto;margin:0"><option value="">Add a test…</option><option value="random">Random</option><option value="sine">Sine</option><option value="shock">Shock</option><option value="mixed">Mixed mode</option></select>`;
  if(!t){$('edit').innerHTML='<p>No tests yet. Add one above.</p>';return}
- let h=`<div class="g">${txt(b+'.name','Test name')}<label for="pre">Load a common profile<select id="pre"><option value="">Choose…</option>${Object.keys(PRE[t.type]).map(k=>`<option>${k}</option>`).join('')}</select></label></div><div class="row" style="margin:8px 0;gap:4px 20px">${ck(b+'.on','Include')}${ck(b+'.v','Vertical')}${ck(b+'.h','Horizontal')}</div>`;
+ let h=`<div class="g">${txt(b+'.name','Test name')}</div>${LX[t.id]?`<p class="mut" id="from" style="margin:8px 0 0"></p>`:''}<div class="row" style="margin:8px 0;gap:4px 20px">${ck(b+'.on','Include')}${ck(b+'.v','Vertical')}${ck(b+'.h','Horizontal')}</div>`;
  const psd=()=>`<h3>${t.type==='mixed'?'Background PSD':'PSD breakpoints'}</h3>`+list('psd','p','',p=>num(p+'.0','Frequency','Hz')+num(p+'.1','Level','g²/Hz'),'Add point')+`<details><summary>Paste points from a spreadsheet</summary><label for="paste">Frequency and level, one pair per line<textarea id="paste" placeholder="20  0.04"></textarea></label><div class="row" style="margin-top:8px"><button id="dopaste">Replace points</button><span id="pmsg" role="status"></span></div></details>`;
  if(t.type==='random')h+=psd();
  if(t.type==='sine')h+='<h3>Segments</h3><p><small>For a fixed-frequency dwell, use the same start and end frequency. Displacement is peak to peak, so double a ± amplitude.</small></p>'+list('seg','s','',p=>num(p+'.0','From','Hz')+num(p+'.1','To','Hz')+sel(p+'.2','Held constant',[['d','mm pk-pk'],['v','m/s pk'],['a','g pk']])+num(p+'.3','Level'),'Add segment');
  if(t.type==='shock')h+=`<div class="g">${sel(b+'.shape','Pulse',[['half','Half-sine'],['tps','Terminal-peak sawtooth'],['ips','Initial-peak sawtooth'],['trap','Trapezoid']])}${num(b+'.A','Peak','g')}${num(b+'.D','Duration','ms')}${num(b+'.pp','Pre/post-pulse level','% of peak')}${sel(b+'.cs','Pre/post-pulse shape',[['rect','Rectangular'],['half','Half-sine']])}</div>${ck(b+'.off','Pre-position the armature to use the full stroke')}`;
  if(t.type==='mixed')h+=psd()+'<h3 style="margin-top:20px">Sine tones</h3>'+list('tone','t3','',p=>num(p+'.0','From','Hz')+num(p+'.1','To','Hz')+num(p+'.2','Peak','g'),'Add tone')+'<h3 style="margin-top:20px">Narrowbands, added to the background</h3>'+list('nb','t4','',p=>num(p+'.0','Centre from','Hz')+num(p+'.1','Centre to','Hz')+num(p+'.2','Width','Hz')+num(p+'.3','Level','g²/Hz'),'Add narrowband');
  h+=`<div class="row" style="margin-top:22px"><button id="dupT">Duplicate test</button><button id="delT">Delete test</button></div>`;$('edit').innerHTML=h}
+let pick=new Set;
+const dutW=()=>pos(S.dut.m)?S.dut.m:R?.h?.m.dut||0;
+const brief=l=>{const t=lib(l.id,dutW()),p=profile(t,S.as.sig),r=x=>String(+x.toPrecision(x<10?3:4));if(l.type==='shock')return`${{half:'Half-sine',tps:'Terminal-peak sawtooth'}[t.shape]}, ${t.A} g, ${t.D} ms`;const f=`${fm(p.fmin)}–${fm(p.fmax)} Hz`;return l.type==='random'?`Random, ${r(p.ar)} g rms, ${f}`:l.type==='sine'?`Sine, up to ${r(p.as)} g pk, ${f}`:`Sine on random, ${r(p.ar)} g rms with ${t.tone.length} tones up to ${Math.max(...t.tone.map(x=>x[2]))} g pk, ${f}`};
+function libList(){const q=$('libq').value.trim().toLowerCase().split(/\s+/),g=$('libg').value;$('liblist').innerHTML=LIB.filter(x=>!g||x[0]===g).map(([n,a])=>{const w=a.map(x=>LX[x[0]]).filter(l=>{const s=[n,l.n,l.src,brief(l)].join(' ').toLowerCase();return q.every(k=>s.includes(k))});return w.length?`<h3>${n}</h3>`+w.map(l=>`<label class="li" for="lib-${l.id}"><input type="checkbox" id="lib-${l.id}" data-lib="${l.id}"${pick.has(l.id)?' checked':''}><span><b>${l.n}</b>${brief(l)}<small>${l.src}${l.dur?'. '+l.dur:''}</small></span></label>`).join(''):''}).join('')||'<p>No profile matches. Try a shorter search.</p>'}
+function pickN(){const n=pick.size;$('libadd').disabled=$('librep').disabled=!n;$('libadd').textContent=n?`Add ${n} test${n>1?'s':''}`:'Add';$('libn').textContent=n?'':'Tick one or more profiles.'}
+function useLib(rep){const o=Object.keys(LX).filter(i=>pick.has(i)).map(i=>lib(i,dutW()));$('libd').close();doIt(()=>{S.tests=rep?o:S.tests.concat(o);S.sel=S.tests.length-o.length});$('tab'+S.sel)?.focus()}
+// mass-dependent GEVS levels follow the DUT mass until the points are edited
+function rescale(){const W=dutW();if(!W)return;S.tests.forEach((t,i)=>{if(t.mm==null||t.mm===W||!asLib(t))return;t.mm=W;t.psd=LX[t.id].d(W);if(i===S.sel)t.psd.forEach((p,j)=>p.forEach((x,k)=>{const e=$(`tests.${i}.psd.${j}.${k}`);if(e)e.value=x}))})}
 function shForm(){const i=cur();$('sh').innerHTML=i<0?'':txt(`shk.${i}.name`,'Name')+SF.map(([k,l,u])=>num(`shk.${i}.${k}`,l,u)).join('')}
 const cur=()=>S.sk!=null&&S.shk[S.sk]?S.sk:R.best>=0?R.best:S.shk.length-1;
 const LAB={none:'Needs custom hardware',ok:'Fits',warn:'Fits, margin short',bad:'Too small',na:'No ratings'};
@@ -246,7 +332,7 @@ const pc=x=>Math.round(x*100)>999?'>999%':(x>1&&x<1.01?'101':Math.round(x*100))+
 function verdict(){if(R.err.length)return R.err[0]+(R.err.length>1?` (${R.err.length-1} more to fix)`:'');
  if(R.best>=0){const w=R.ev[R.best].w;return`${S.shk[R.best].name}: smallest listed shaker that fits. Tightest check is ${w.n.toLowerCase()}, at ${pc(w.use)} of rating with margin.`}
  return R.req.inf?`“${R.req.by.t.name}” needs more acceleration than a typical bare armature can give, even with no load.`:`No listed shaker passes every check with standard hardware. The force needed is about ${fm(R.req.F)} kN sine equivalent.`}
-function out(){const keep=R?cur():-1;calc();save();$('undo').disabled=!hist.length;$('verdict').textContent=verdict();
+function out(){calc();const W0=R.h;if(W0&&S.tests.some(t=>t.mm!=null&&t.mm!==dutW())){rescale();calc()}save();const ft=S.tests[S.sel];if(ft&&$('from')){const l=LX[ft.id];$('from').textContent=asLib(ft)?`${l.src}. ${l.dur?l.dur+'.':''}`:`Based on ${l.src}, edited.`}$('undo').disabled=!hist.length;$('verdict').textContent=verdict();
  const h=R.h,ph=(id,v)=>{const e=$(id);if(e)e.placeholder=v};
  if(h){ph('dut.m',fm(h.e.dut)+' est.');ph('dut.cg',fm(S.dut.H/2)+' est.');ph('hw.tf',h.tf+' est.');for(const k of['fix','exp','plate','bar'])ph('hw.'+k,fm(h.e[k])+' est.')}
  document.querySelectorAll('input[type=number]').forEach(e=>{const v=get(e.dataset.p),zero=/^dut\.(cg|off)|^hw|^as\.(sf|sv|sd|edge)|^shk/.test(e.dataset.p);e.setAttribute('aria-invalid',e.validity.badInput||(v==null?/^(as|tests)|dut\.[LWH]$/.test(e.dataset.p):zero?v<0:v<=0))});
@@ -350,7 +436,7 @@ function all(){inputs();shown=-2;out()}
 document.addEventListener('input',e=>{const p=e.target.dataset?.p;if(!p||e.target.type==='checkbox'||e.target.dataset.s)return;push(p);const s=S.sk==null&&p.startsWith('shk')?cur():null;if(s!=null)S.sk=s;const v=e.target.value;set(p,e.target.dataset.t?v:v===''||!isFinite(+v)?null:+v);if(/^tests\.\d+\.name$/.test(p))$('tab'+S.sel).textContent=v+(S.tests[S.sel].on?'':' (off)');out()});
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset?.p;if(p&&t.type==='checkbox'){doIt(()=>set(p,t.checked));$(p)?.focus()}else if(p&&t.dataset.s){doIt(()=>set(p,t.value));$(p)?.focus()}
  else if(t.id==='new'&&t.value){const v=t.value;doIt(()=>{const x=cl(T[v]);let n=x.name,i=2;while(S.tests.some(q=>q.name===n))n=x.name+' '+i++;x.name=n;S.tests.push(x);S.sel=S.tests.length-1})}
- else if(t.id==='pre'&&t.value){const v=t.value;doIt(()=>Object.assign(S.tests[S.sel],cl(PRE[S.tests[S.sel].type][v])))}});
+ else if(t.dataset?.lib){t.checked?pick.add(t.dataset.lib):pick.delete(t.dataset.lib);pickN()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,T0=S.tests[S.sel];
  if(d.tab){S.sel=+d.tab;last='';all();$('tab'+S.sel).focus()}
  else if(d.pick){S.sk=+d.pick;out();$('pick'+d.pick).focus()}
@@ -364,13 +450,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='hbk')doIt(()=>{S.shk=cl(SK).concat(S.shk.filter(k=>!k.src));S.sk=null});
  else if(b.id==='reset')doIt(()=>{S=cl(DEF)});
  else if(b.id==='undo'&&hist.length){S=JSON.parse(hist.pop());last='';all()}
+ else if(b.id==='openlib'){pick.clear();libList();pickN();$('libd').showModal()}
+ else if(b.id==='closelib')$('libd').close();
+ else if(b.id==='libadd')useLib(false);
+ else if(b.id==='librep')useLib(true);
  else if(b.id==='dopaste'){const L=$('paste').value.split(/\n/).map(s=>s.trim()).filter(Boolean),r=L.map(s=>s.split(/[\s,;]+/).map(Number)),i=r.findIndex(x=>x.length<2||!pos(x[0])||!pos(x[1]));
   if(L.length<2||i>=0)$('pmsg').textContent=L.length<2?'Paste at least two lines.':`Line ${i+1} is not two positive numbers. Leave out the header row.`;else doIt(()=>{T0.psd=r.map(x=>[x[0],x[1]])})}
  else if(b.id==='copy'){const done=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy summary',1800)};try{navigator.clipboard.writeText(summary()).then(()=>done('Copied'),()=>done('Copy blocked'))}catch(x){done('Copy blocked')}}});
 function summary(){const h=R.h,D=S.dut,l=['TANDM Shaker Sizing Tool: summary','',verdict()];if(h)l.push('',`DUT: ${D.L} × ${D.W} × ${D.H} mm, ${fm(h.m.dut)} kg${pos(D.m)?'':' (estimated)'}`,`Fixture ${fm(h.m.fix)} kg; head expander ${fm(h.m.exp)} kg; slip plate ${fm(h.m.plate)} kg; driver bar ${fm(h.m.bar)} kg`);
- l.push('','Tests:');S.tests.forEach((t,i)=>{const p=R.P[i];if(t.on)l.push(`- ${t.name} (${['v','h'].filter(a=>t[a]).map(a=>AX[a]).join(', ')||'no axis'}): `+(p.err||`${p.ar?fm(p.ar)+' g rms, ':''}${p.as?fm(p.as)+' g pk, ':''}${fm(p.v)} m/s pk, ${fm(p.d*1000)} mm pk-pk`))});
+ l.push('','Tests:');S.tests.forEach((t,i)=>{const p=R.P[i];if(t.on)l.push(`- ${t.name} (${['v','h'].filter(a=>t[a]).map(a=>AX[a]).join(', ')||'no axis'}): `+(p.err||`${p.ar?fm(p.ar)+' g rms, ':''}${p.as?fm(p.as)+' g pk, ':''}${fm(p.v)} m/s pk, ${fm(p.d*1000)} mm pk-pk`)+(LX[t.id]?`. ${asLib(t)?'From':'Based on, edited:'} ${LX[t.id].src}`:''))});
  if(!R.err.length&&!R.req.inf){l.push('',`Ratings needed (margins: force ${S.as.sf}%, velocity ${S.as.sv}%, displacement ${S.as.sd}%):`);R.req.rows.forEach(r=>l.push(`- ${r.n}: ${fm(r.need)} ${r.u} (${r.by})`));l.push('','Shakers:');S.shk.forEach((k,i)=>l.push(`- ${k.name}: ${LAB[R.ev[i].st]}${R.ev[i].w?R.ev[i].w.none?` (${R.ev[i].w.n.toLowerCase()})`:`, ${pc(R.ev[i].w.use)} on ${R.ev[i].w.n.toLowerCase()}`:''}${R.ev[i].st==='ok'&&R.ev[i].miss.length?`; confirm ${R.ev[i].miss.join(', ')}`:''}`))}
  l.push('','Excludes resonances, amplifier and thermal limits. Confirm with the supplier.');return l.join('\n')}
+$('libg').innerHTML='<option value="">All groups</option>'+LIB.map(x=>`<option>${x[0]}</option>`).join('');$('libq').addEventListener('input',libList);$('libg').addEventListener('change',libList);
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(S)draw()}});document.fonts?.ready.then(()=>S&&draw());
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }

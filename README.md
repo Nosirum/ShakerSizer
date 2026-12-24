@@ -8,6 +8,17 @@ Open the live tool: **https://nosirum.github.io/ShakerSizer/**
 
 To use it offline, download `index.html` and open it in a browser. There is nothing to install or build. Your inputs are saved in that browser only.
 
+## Profile library
+
+**Add from profile library** loads ready-made tests, with the source table shown on each:
+
+- MIL-STD-810H road, rail, cargo aircraft, helicopter, shipboard, minimum integrity and shock tests
+- NASA GEVS (GSFC-STD-7000A) component qualification, acceptance and minimum workmanship, set from the test item's mass
+- SpaceX rideshare and Cake Topper random and sine tests
+- Common commercial sine and shock levels, and NAVMAT P-9492 screening
+
+These are default levels. Check them against the current issue of the standard and your own test specification. GEVS gives no general sine level, so none is included.
+
 ## Before relying on a result
 
 - Shaker and head expander ratings come from HBK's LDS product data sheets, listed at the foot of the page. Check them against the current edition.
